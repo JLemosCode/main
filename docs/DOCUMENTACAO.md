@@ -1,0 +1,381 @@
+# Documentação do sistema — Lemos Dev Studio
+
+Este documento explica como o site foi montado, como os efeitos funcionam e como ajustá-los. Também mostra como configurar o envio dos contatos, como o chat funciona e como atualizar o conteúdo.
+
+**Sumário**
+
+1. [Visão geral](#1-visão-geral)
+2. [Como os efeitos da cena foram feitos](#2-como-os-efeitos-da-cena-foram-feitos)
+3. [Efeitos de scroll](#3-efeitos-de-scroll)
+4. [Mensagens de contato: como configurar o envio](#4-mensagens-de-contato-como-configurar-o-envio)
+5. [O chat (DM): como funciona, se é real e como melhorar](#5-o-chat-dm-como-funciona-se-é-real-e-como-melhorar)
+6. [Como atualizar o conteúdo da tela](#6-como-atualizar-o-conteúdo-da-tela)
+7. [Testes, publicação e problemas comuns](#7-testes-publicação-e-problemas-comuns)
+
+---
+
+## 1. Visão geral
+
+| Camada | Tecnologia | Onde fica |
+| --- | --- | --- |
+| Back-end | Laravel 13 (PHP 8.4+) | `app/`, `routes/`, `database/` |
+| Páginas | Blade | `resources/views/` |
+| Interatividade (painel, stories, DM, formulário) | Alpine.js (stores e componentes) | `resources/js/site/stores.js` |
+| Cena animada | WebGL + Canvas 2D + CSS | `resources/js/site/scene.js`, `resources/js/site/warp.js` |
+| Efeitos de scroll | GSAP + ScrollTrigger | `resources/js/site/effects.js` |
+| Estilos | Tailwind (admin) + CSS próprio (site) | `resources/css/app.css`, `resources/css/site.css` |
+| Autenticação e painel | Laravel Breeze | `/login`, `/dashboard`, `/admin/*` |
+| Banco | SQLite (dev) / MySQL (produção) | `database/migrations/` |
+
+### Fluxo de uma visita
+
+```
+Navegador ──GET /──▶ HomeController
+                      ├─ registra a visita do dia (profile_visits)
+                      ├─ carrega perfil, posts, destaques, serviços e projetos
+                      └─ entrega home.blade.php + window.__PANEL__ (dados do painel em JSON)
+
+Alpine.js lê window.__PANEL__ e monta o painel de perfil.
+Interações chamam rotas JSON:
+  POST /follow                 seguir / deixar de seguir
+  POST /posts/{id}/like        curtir (1 por sessão)
+  GET  /posts/{id}/comments    listar comentários
+  POST /posts/{id}/comments    comentar
+  POST /leads                  contato (formulário ou DM)
+  GET  /stats/views            visitas dos últimos 30 dias
+```
+
+Todas as rotas de interação têm limite de requisições: 30 por minuto, sendo 6 comentários e 5 contatos por minuto. O CSRF é enviado em todas as chamadas pelo `resources/js/site/api.js`.
+
+### Tabelas
+
+| Tabela | Para quê |
+| --- | --- |
+| `profiles` | Dados do perfil: nome, @, bio, link, seguidores, palavra do DM e e-mail que recebe contatos |
+| `posts` | Posts e reels (`type` = `post` ou `reel`) |
+| `comments` | Comentários dos visitantes |
+| `highlights` / `highlight_slides` | Destaques (stories) e seus slides |
+| `services` | Cards das seções Desenvolvimento e Design |
+| `projects` | Cards da seção Projetos |
+| `leads` | Contatos recebidos (formulário e DM) |
+| `profile_visits` | Contador de visitas por dia |
+
+---
+
+## 2. Como os efeitos da cena foram feitos
+
+### 2.1 A ideia principal: a imagem fica parada e só alguns recortes se mexem
+
+A cena é a sua ilustração original (`public/images/scene/scene.jpg`, 1344 × 756). Tudo dentro de `#stage` usa esse sistema de coordenadas em pixels. A cena é escalada para caber na tela (`fit()` em `scene.js`), mas o cenário nunca se move.
+
+Para algo se mexer sem "quebrar" a imagem, usamos uma técnica de **deformação na GPU (WebGL)**:
+
+1. Recortamos da imagem só a parte que vai se mexer (folhas, cabeça do pug, rosto, mão).
+2. Desenhamos esse recorte num `<canvas>` exatamente em cima do mesmo lugar.
+3. Um *shader* (programa da placa de vídeo) **desloca os pixels de forma suave**, com um "peso" que vai de 0 a 1. Nas bordas e nas partes que devem ficar presas, o peso é 0 e o deslocamento é zero. Por isso não existe emenda: em repouso, o recorte é idêntico ao fundo.
+
+É a mesma ideia da ferramenta "dobrar/liquify" de editores de imagem, só que em tempo real. Tudo fica em `resources/js/site/warp.js`, que tem 4 modos:
+
+| Modo | Camada | O que o shader faz |
+| --- | --- | --- |
+| `0` planta | `plant.png` (folhas recortadas) | Balanço com ondas de baixa frequência que variam com a altura e a posição de cada folha. O peso é 0 no vaso e máximo nas pontas. Rajadas aleatórias somam uma segunda onda. |
+| `1` pug | `dog.png` (cabeça + pescoço) | Gira e inclina em torno de um pivô na base do pescoço. O peso vai de 1 (cabeça) a 0 (corpo), então **o pescoço curva junto** e a cabeça nunca se descola. |
+| `2` piscar | `face.png` (faixa dos olhos) | Uma "borda de pálpebra" curva desce sobre cada olho. Acima da borda, aparece pele (a faixa logo acima do olho esticada e misturada com a pele abaixo). Na borda, uma linha escura faz os cílios. |
+| `3` digitar | `hand.png` (mão direita) | Cada um dos 4 dedos tem uma área de influência elíptica. Quando uma "tecla" é pressionada, só aquele dedo afunda ~1,7 px, e a mão inteira acompanha de leve. |
+
+### 2.2 Como os recortes foram gerados
+
+O script `tools/scene/make_layers.py` (Python) faz tudo a partir de `tools/scene/source.jpg`:
+
+1. **Recorte do pug:** o modelo de IA de remoção de fundo *rembg / IS-Net* recorta a cabeça e o pescoço do pug.
+2. **Recorte das folhas:** *alpha matting* (biblioteca *pymatting*). Partimos de um mapa com "certamente folha", "certamente fundo" e "dúvida", e o algoritmo calcula a transparência fina de cada folha. Também estimamos a cor "pura" da folha, sem o fundo misturado.
+3. **Fundo limpo:** onde ficavam as folhas e a cabeça do pug, o fundo é reconstruído com *inpainting* (OpenCV) e suavizado. Esse fundo fica escondido atrás das camadas e só aparece nos poucos pixels revelados pelo movimento.
+4. **Rosto e mão:** são apenas recortes retangulares da imagem (`face.png`, `hand.png`), porque o deslocamento é zero nas bordas.
+
+Para trocar a ilustração, rode o script com a nova imagem e ajuste as coordenadas dele e de `resources/views/site/scene.blade.php`.
+
+```bash
+pip install rembg onnxruntime opencv-python pillow numpy pymatting
+python tools/scene/make_layers.py
+```
+
+> Os recortes `face.png` e `hand.png` são gerados direto da `scene.jpg`, com as coordenadas da tabela abaixo.
+
+### 2.3 Onde ajustar cada movimento
+
+Todos os valores estão em `resources/js/site/scene.js`:
+
+| Efeito | Trecho | O que mudar |
+| --- | --- | --- |
+| Força do vento | `plant?.draw(sec, [2.6, gust, 318, 0])` | `2.6` = amplitude em px nas pontas. `318` = altura (local) do vaso, onde o movimento é zero. |
+| Rajadas | `gustTarget = Math.random() < 0.35 ? 0.25 + …` | Chance e intensidade das rajadas. |
+| Pug: inclinação | `clamp(dx / 900, -0.2, 0.2)` | Limite em radianos (0,2 ≈ 11°). |
+| Pug: virar / olhar | `clamp(dx / 90, -4, 4)` e `clamp(dy / 120, -2.5, 2.5)` | Deslocamento máximo da cabeça em px. |
+| Pug: suavidade | `* 0.07` | Quanto maior, mais rápido a cabeça segue o mouse. |
+| Pug: pescoço | `[NECK.x, NECK.y, 124, 82]` | Pivô e faixa em que o peso vai de 0 (y=124, corpo) a 1 (y=82, cabeça). |
+| Piscar: frequência | `2400 + Math.random() * 3800` | Intervalo entre piscadas, em ms. `0.2` = chance de piscar duas vezes. |
+| Piscar: velocidade | `blinkValue()` | 70 ms fechando, 40 ms fechado, 130 ms abrindo. |
+| Digitação: ritmo | `nextKey = now + 85 + Math.random() * 150` | Intervalo entre teclas. |
+| Digitação: pausas | `700 + Math.random() * 1900` e `1500 + Math.random() * 3500` | Duração das pausas e das rajadas de digitação. |
+| Força da tecla | `vec2(-.5, 1.7)` em `warp.js` (modo 3) | Quanto o dedo afunda (x, y) em px. |
+
+Ganchos para testar no console do navegador:
+
+```js
+window.__blink()                 // pisca agora
+window.__blinkHold = 1           // mantém o olho fechado (0 a 1); use null para voltar
+window.__pressHold = [1,0,0,0]   // força a pressão dos 4 dedos; use null para voltar
+```
+
+### 2.4 Os outros efeitos da cena
+
+| Efeito | Como | Onde |
+| --- | --- | --- |
+| Placa neon falhando | `box-shadow` laranja com `mix-blend-mode: screen` e animação `neon` | `.neon-frame` em `site.css` |
+| Luminárias pulsando | Gradientes radiais com animação `pulse` | `.lamp-bulb`, `.globe` |
+| Luz da tela no rosto | Gradiente azul com `soft-light` e tremulação | `.screen-light` |
+| Poeira na luz | Canvas 2D com partículas que só brilham dentro do cone de luz | `drawDust()` em `scene.js` |
+| Vapor do café | SVG com 3 curvas subindo | `.steam` |
+| Áreas clicáveis | Botões transparentes posicionados na imagem | `data-hot` em `scene.blade.php` e `actions` em `scene.js` |
+
+### 2.5 O painel de perfil sobre a imagem
+
+O painel da ilustração está levemente em perspectiva. O painel HTML (`.ig`) é desenhado num retângulo de 451 × 635 e "projetado" sobre os 4 cantos do painel da imagem com uma matriz `matrix3d` em `site.css`. É uma homografia calculada a partir dos cantos TL(240,17), TR(691,40), BR(692,638) e BL(240,652).
+
+Por isso **o painel não pode ser movido nem ficar transparente**: ele cobre o painel original da imagem.
+
+### 2.6 Sem WebGL ou com "reduzir movimento"
+
+- **Sem WebGL:** as camadas aparecem como imagens paradas (`.cut`), sem buraco na cena.
+- **Com "reduzir movimento" ligado no sistema:** nenhuma animação roda e o conteúdo aparece direto.
+
+---
+
+## 3. Efeitos de scroll
+
+Arquivo: `resources/js/site/effects.js` (GSAP + ScrollTrigger). Cada seção tem um efeito diferente:
+
+| Seção | Efeito | Tipo |
+| --- | --- | --- |
+| Início | **Mergulho no notebook:** a seção fica fixa, a câmera dá zoom no notebook, a tela acende em azul e escurece até a cor da próxima seção. | fixo + acompanha o scroll |
+| Desenvolvimento | Título vira **letra por letra** em 3D. Os cards **caem do topo e quicam**. O terminal **gira em 3D** até ficar de frente e começa a digitar. | ao entrar / acompanha o scroll |
+| Design | As letras do título vêm **espalhadas e giradas** e se juntam. O mockup **se monta** com as peças voando para o lugar. Os cards são **distribuídos como cartas**. | acompanha o scroll / ao entrar |
+| Processo | Seção **fixa**: a palavra gigante troca (Code → Build → Automate → Scale → Succeed) com giro 3D, a linha se preenche e as etapas acendem. A cor de fundo muda a cada etapa. | fixo + acompanha o scroll |
+| Projetos | **Anel 3D** de cards que gira com o scroll. As setas levam ao próximo card. | fixo + acompanha o scroll |
+| Contato | As letras do título **caem na tela** e quicam. O formulário **abre como a tampa de um notebook**. | ao entrar |
+
+**Glossário:**
+- **Acompanha o scroll** (*scrub*): a animação segue a barra de rolagem; ao voltar, ela volta junto.
+- **Ao entrar:** a animação toca quando o elemento entra na tela e volta ao sair.
+- **Fixo** (*pin*): a seção fica parada enquanto o scroll avança a animação.
+
+**No celular** (largura < 900 px), as seções não ficam fixas. O anel de projetos vira carrossel com arraste, o processo vira lista vertical, e as letras e os cards continuam animados.
+
+### Como reutilizar um efeito
+
+Os efeitos são ligados por atributos no HTML:
+
+```html
+<h2 data-fx="flip">…</h2>      <!-- letras viram em 3D -->
+<h2 data-fx="scatter">…</h2>   <!-- letras espalhadas se juntam com o scroll -->
+<h2 data-fx="drop">…</h2>      <!-- letras caem e quicam -->
+<div data-fx="fall">…</div>    <!-- filhos caem do topo -->
+<div data-fx="deal">…</div>    <!-- filhos distribuídos como cartas -->
+<div data-fx="term">…</div>    <!-- gira em 3D até ficar de frente -->
+<div data-fx="assemble">…</div><!-- peças .blk/.sw voam até o lugar -->
+<form data-fx="lid">…</form>   <!-- abre como tampa -->
+```
+
+Para criar um efeito novo, adicione um bloco em `initEffects()` seguindo o mesmo padrão. A documentação do GSAP está em https://gsap.com/docs/v3/Plugins/ScrollTrigger/. Elementos com a classe `.rv` continuam usando a revelação simples por CSS.
+
+---
+
+## 4. Mensagens de contato: como configurar o envio
+
+### 4.1 O caminho de uma mensagem
+
+```
+Formulário (seção Contato)  ─┐
+                              ├─▶ POST /leads ─▶ InteractionController@lead
+Conversa no DM               ─┘        │
+                                        ├─ valida (e-mail obrigatório, anti-spam "honeypot")
+                                        ├─ grava na tabela leads (origem: form ou dm)
+                                        └─ se houver "E-mail que recebe os contatos" no perfil:
+                                             envia a notificação App\Notifications\NewLead
+```
+
+Os contatos **sempre ficam salvos** no painel, em **Contatos**. O e-mail é um aviso a mais.
+
+### 4.2 Passo a passo
+
+1. Em `/admin/perfil`, preencha **"E-mail que recebe os contatos"**.
+2. No `.env`, configure o envio. Alguns exemplos:
+
+**Para testar sem enviar** (a mensagem vai para `storage/logs/laravel.log`):
+
+```env
+MAIL_MAILER=log
+```
+
+**SMTP genérico** (Hostinger, Locaweb, Zoho, o provedor do seu domínio):
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.seudominio.com.br
+MAIL_PORT=587
+MAIL_USERNAME=contato@seudominio.com.br
+MAIL_PASSWORD=sua-senha
+MAIL_FROM_ADDRESS=contato@seudominio.com.br
+MAIL_FROM_NAME="Lemos Dev Studio"
+```
+
+**Gmail / Google Workspace:** use uma *senha de app*, não a senha normal. Ela é criada em Conta Google › Segurança › Senhas de app.
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=voce@gmail.com
+MAIL_PASSWORD=senha-de-app-de-16-letras
+MAIL_FROM_ADDRESS=voce@gmail.com
+```
+
+**Serviços transacionais** (Resend, Postmark, Mailgun, Amazon SES): são mais confiáveis para não cair no spam. Instale o pacote indicado na documentação do Laravel (https://laravel.com/docs/mail) e troque `MAIL_MAILER`.
+
+> Na porta **587** o TLS é ativado sozinho (deixe `MAIL_SCHEME` vazio). Se o provedor usar a porta **465**, defina `MAIL_SCHEME=smtps`.
+
+3. Rode `php artisan config:clear` e envie um contato de teste pelo site.
+
+### 4.3 Para não deixar o visitante esperando
+
+Hoje o e-mail é enviado na hora, dentro da própria requisição. Se o SMTP for lento, o formulário demora a responder. Para mandar em segundo plano:
+
+1. Em `app/Notifications/NewLead.php`, troque `class NewLead extends Notification` por `class NewLead extends Notification implements ShouldQueue`. Adicione também `use Illuminate\Bus\Queueable;`, `use Illuminate\Contracts\Queue\ShouldQueue;` e `use Queueable;` dentro da classe.
+2. Mantenha `QUEUE_CONNECTION=database` no `.env`.
+3. Deixe um processo `php artisan queue:work` rodando no servidor. Use Supervisor ou o agendador da hospedagem.
+
+> Sem o `queue:work` rodando, os e-mails ficam parados na fila. Por isso o padrão é enviar na hora.
+
+### 4.4 Proteção contra spam já incluída
+
+- **Campo invisível ("honeypot"):** robôs que preenchem o campo `website` são recusados.
+- **Limite:** 5 contatos por minuto por IP.
+- **Validação:** o e-mail precisa ser válido e a mensagem tem até 3.000 caracteres.
+
+Se o spam aumentar, dá para adicionar o Cloudflare Turnstile (gratuito). Ele é um widget no formulário com validação no `InteractionController@lead`.
+
+---
+
+## 5. O chat (DM): como funciona, se é real e como melhorar
+
+### 5.1 Ele é real?
+
+**É um assistente roteirizado, não um chat ao vivo.** As respostas são automáticas e seguem um roteiro fixo, escrito em `resources/js/site/stores.js` (store `dm`). Ninguém responde em tempo real.
+
+O resultado, porém, **é real**: no fim da conversa, os dados viram um contato salvo no banco (origem "DM") e você recebe o e-mail, se estiver configurado.
+
+### 5.2 O roteiro atual
+
+| Etapa | O bot diz | O visitante responde |
+| --- | --- | --- |
+| 0 | "Manda BUILD…" | Precisa digitar a palavra-chave (configurável em **Perfil do site › Palavra do DM**) |
+| 1 | "Que tipo de projeto?" (botões) | Web App, API / Integração, SaaS, Automação, Design |
+| 2 | "Conta em uma frase o que você precisa" | Texto livre (vira a mensagem do contato) |
+| 3 | "Qual o seu e-mail?" | E-mail validado; o envio é feito para `POST /leads` com `source: dm` |
+| 4 | "Recebido!" | O botão "Ver serviços" leva à seção Desenvolvimento |
+
+Para mudar os textos ou as opções, edite as frases e a lista `TYPES` em `stores.js`. Depois rode `npm run build`.
+
+### 5.3 Como melhorar (do mais simples ao mais completo)
+
+1. **Salvar a conversa inteira.** Hoje só o tipo de projeto, a frase e o e-mail são salvos. Dá para enviar `msgs` junto e guardar numa coluna `transcript` (JSON) em `leads`.
+
+2. **Aviso instantâneo no celular.** No `InteractionController@lead`, além do e-mail, envie uma mensagem para você pelo Telegram (Bot API, gratuito) ou pela API oficial do WhatsApp Business (Cloud API). Assim você responde em minutos.
+
+3. **Chat ao vivo de verdade (você responde pelo painel).**
+   - **Banco:** tabelas `conversations` (visitante, status) e `messages` (conversa, autor, texto).
+   - **Tempo real:** use **Laravel Reverb**, o servidor WebSocket oficial e gratuito, com **Laravel Echo** no navegador. Configure com `php artisan install:broadcasting`.
+   - **Site:** o DM passa a enviar mensagens para `POST /chat/{conversa}/messages` e a ouvir novas mensagens pelo canal da conversa.
+   - **Painel:** uma tela "Conversas" no admin para você ler e responder. Quando você estiver offline, o bot atual assume e coleta o contato.
+
+4. **Assistente com IA** (responde dúvidas sobre serviços, prazos e tecnologias).
+   - **Servidor:** uma rota `POST /chat/ai` chama a API de um modelo de linguagem, por exemplo a API do Claude, da Anthropic. Um texto de instrução descreve seus serviços, faixas de preço e o que **não** prometer.
+   - **Segurança:** a chave da API fica **só no `.env` do servidor** e nunca no JavaScript. Limite as mensagens por visitante e o tamanho das respostas.
+   - **Coleta do contato:** quando a conversa amadurece, o assistente pede o e-mail e grava o contato como hoje.
+   - **Transparência:** deixe claro na interface que é um assistente automático.
+
+5. **Integração com CRM.** Envie cada contato para Pipedrive, HubSpot, RD Station ou Notion pela API deles, dentro do mesmo controller ou num *job* em fila.
+
+---
+
+## 6. Como atualizar o conteúdo da tela
+
+Entre em `/login` com sua conta. O primeiro cadastro é feito em `/register`, que fecha depois.
+
+| O que aparece no site | Onde editar no painel | Observações |
+| --- | --- | --- |
+| @, nome, categoria, bio, link, seguidores, seguindo, selo de verificado | **Perfil do site** | A bio aceita uma linha por item (pode ter emoji). |
+| Foto do perfil (avatar) | **Perfil do site › Foto do perfil** | Quadrada, mínimo 240 × 240. |
+| Palavra do DM (BUILD) | **Perfil do site › Palavra do DM** | Muda o chat, os botões e os títulos que a citam. |
+| Posts e reels (imagem, título, legenda, curtidas iniciais, ordem, rascunho) | **Posts** | Imagem 4:5 de até 4 MB. Comentários podem ser apagados na edição do post. |
+| Destaques (stories) | **Destaques** | Um slide por linha: `Título \| Texto`. O destaque `sobre` abre pelo avatar e o `projetos` pelo notebook da cena. |
+| Cards de Desenvolvimento e Design | **Serviços** | Escolha a seção, o ícone, o título, a descrição e as tags (separadas por vírgula). |
+| Projetos (anel 3D) | **Projetos** | Imagem 16:10, tags e link opcional. Funciona melhor com 4 a 8 projetos. |
+| Contatos recebidos | **Contatos** | Os não lidos aparecem em negrito; ao abrir, viram lidos. |
+| Visitas dos últimos 30 dias | **Painel** e o botão "Painel profissional" do site | Contadas uma vez por sessão. |
+
+### Textos que ficam no código
+
+Estes textos são fixos e devem ser editados direto nos arquivos. Depois rode `npm run build` se mexer em JS ou CSS.
+
+| Texto | Arquivo |
+| --- | --- |
+| Títulos e parágrafos das seções (Desenvolvimento, Design, Contato) | `resources/views/site/sections.blade.php` |
+| As 5 etapas do Processo e as palavras gigantes | `resources/views/site/sections.blade.php` |
+| Linhas do terminal | `TERM` em `resources/js/site/fullpage.js` |
+| Falas do personagem ao clicar | `lines` em `resources/js/site/scene.js` |
+| Roteiro do DM | `resources/js/site/stores.js` |
+| Opções do formulário (Web App, API…) | `options` em `contactForm`, `stores.js` |
+
+---
+
+## 7. Testes, publicação e problemas comuns
+
+### Testes
+
+```bash
+php artisan test
+```
+
+`tests/Feature/SiteTest.php` cobre:
+- a home;
+- seguir, curtir e comentar;
+- contato pelo formulário e pelo DM, inclusive o anti-spam;
+- as visitas;
+- as páginas do painel;
+- a edição de perfil e de destaques;
+- o fechamento do cadastro.
+
+### Checklist de publicação
+
+1. Configure o `.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL`, o banco MySQL e o e-mail.
+2. Rode, nesta ordem:
+   - `composer install --no-dev --optimize-autoloader`
+   - `php artisan migrate --force`
+   - `php artisan db:seed --force` (só na primeira vez)
+   - `php artisan storage:link`
+   - `npm ci && npm run build`
+   - `php artisan optimize`
+3. Aponte o domínio para a pasta `public/`.
+4. Crie sua conta em `/register` e confira que o cadastro fechou.
+
+### Problemas comuns
+
+| Sintoma | Causa provável | Solução |
+| --- | --- | --- |
+| Imagens enviadas pelo painel não aparecem | Falta o link do storage | `php artisan storage:link` |
+| Contato salvo, mas o e-mail não chega | `MAIL_*` não configurado, ou e-mail do perfil vazio | Seção 4. Veja também `storage/logs/laravel.log` |
+| Planta, pug, olhos e dedos parados | Navegador sem WebGL ou "reduzir movimento" ligado | Comportamento esperado; a cena continua íntegra |
+| Efeitos de scroll "pulando" | Alturas mudaram depois do carregamento | Já há `ScrollTrigger.refresh()` no `load`; após mudanças grandes, recarregue |
+| `/register` dá 404 | Já existe um usuário (proteção) | `ALLOW_REGISTRATION=true` no `.env` temporariamente |
+| Mudança em JS/CSS não aparece | Assets não recompilados | `npm run build` (ou deixe `npm run dev` rodando) |

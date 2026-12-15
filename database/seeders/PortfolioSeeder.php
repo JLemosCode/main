@@ -1,0 +1,121 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\Highlight;
+use App\Models\Post;
+use App\Models\Profile;
+use App\Models\Project;
+use App\Models\Service;
+use Illuminate\Database\Seeder;
+
+/**
+ * Conteúdo inicial do site. Tudo pode ser editado depois em /dashboard.
+ * Textos de projetos são exemplos: troque pelos seus cases reais.
+ */
+class PortfolioSeeder extends Seeder
+{
+    public function run(): void
+    {
+        Profile::query()->updateOrCreate(['id' => 1], [
+            'handle' => 'jlemos',
+            'name' => 'J. Lemos',
+            'category' => 'Estúdio de software & design',
+            'bio' => "🚀 Desenvolvedor de Software | Especialista Laravel\n🧩 Web Apps | APIs | Soluções SaaS\n📈 Ajudo empresas a escalar com tecnologia\n💬 Mande \"BUILD\" no DM para projetos",
+            'link_label' => 'jlemos.dev',
+            'link_url' => 'https://jlemos.dev',
+            'followers' => 126,
+            'following' => 77,
+            'dm_keyword' => 'BUILD',
+            'verified' => true,
+        ]);
+
+        $highlights = [
+            ['projetos', 'Projetos', '#ff8a2a', [
+                ['Plataforma SaaS de agendamento', 'Multiempresa, pagamentos recorrentes e app para clientes. Laravel + Vue.'],
+                ['Integração ERP ↔ e-commerce', 'Estoque e pedidos sincronizados a cada minuto, sem planilhas.'],
+                ['Portal do cliente', 'Segunda via, chamados e relatórios num só lugar.'],
+            ]],
+            ['servicos', 'Serviços', '#3d82ff', [
+                ['Web Apps', 'Sistemas sob medida em Laravel, rápidos e seguros.'],
+                ['APIs & Integrações', 'REST, webhooks, filas e conectores com qualquer serviço.'],
+                ['Design de interfaces', 'UI/UX, landing pages e identidade visual.'],
+            ]],
+            ['resultados', 'Resultados', '#16a34a', [
+                ['O que eu meço', 'Tempo economizado, erros evitados e conversão das páginas.'],
+                ['Como eu mostro', 'Relatório simples ao fim de cada sprint, com o antes e o depois.'],
+            ]],
+            ['dicas', 'Dicas', '#eab308', [
+                ['Dica 1', 'Comece pelo processo que mais dói. Automatize um de cada vez.'],
+                ['Dica 2', 'Valide com um protótipo clicável antes de codar tudo.'],
+                ['Dica 3', 'Logs e monitoramento desde o dia 1 economizam semanas.'],
+            ]],
+            ['clientes', 'Clientes', '#9b5cff', [
+                ['Para quem eu trabalho', 'Pequenas e médias empresas, startups e agências que precisam de um time técnico sob demanda.'],
+                ['Quer ser o próximo?', 'Mande BUILD no DM.'],
+            ]],
+            ['sobre', 'Sobre', '#ff8a2a', [
+                ['Oi, eu sou o Lemos', 'Desenvolvedor de software e designer. Transformo ideias em sistemas que funcionam.'],
+                ['Minha stack', 'Laravel, PHP, Alpine, Vue, MySQL, Redis, filas, Docker e Figma.'],
+                ['Bora construir?', 'Toque em Contato ou mande BUILD no DM.'],
+            ]],
+        ];
+
+        foreach ($highlights as $i => [$slug, $name, $color, $slides]) {
+            $h = Highlight::query()->updateOrCreate(['slug' => $slug], [
+                'name' => $name,
+                'color' => $color,
+                'icon_path' => $slug === 'sobre' ? null : "images/seed/hl-{$slug}.png",
+                'visible' => $slug !== 'sobre', // "sobre" abre pelo avatar
+                'sort' => $i,
+            ]);
+            $h->slides()->delete();
+            foreach ($slides as $j => [$title, $body]) {
+                $h->slides()->create(['title' => $title, 'body' => $body, 'sort' => $j]);
+            }
+        }
+
+        Post::query()->delete();
+        $posts = [
+            ['post', 'Das ideias a soluções poderosas', 'Todo projeto começa com uma conversa e termina com um sistema rodando. Do rascunho ao deploy.', 'post-1.jpg', 48],
+            ['post', 'Sistemas inteligentes, negócios melhores', 'Painéis que mostram o que importa: vendas, estoque e operação em tempo real.', 'post-2.jpg', 61],
+            ['post', 'Automatize. Escale. Tenha sucesso.', 'Tarefas repetitivas viram jobs em fila. Sua equipe foca no que gera resultado.', 'post-3.jpg', 73],
+            ['post', 'Develop. Innovate. Grow.', 'O lema do estúdio, aceso todo dia na parede.', 'post-4.jpg', 39],
+            ['post', 'Code. Build. Automate. Scale. Succeed.', 'O método que guia cada projeto, do primeiro commit ao resultado.', 'post-5.jpg', 55],
+            ['post', 'Conheça o mascote do estúdio', 'Revisor oficial de pull requests. Aprova tudo em troca de petisco.', 'post-6.jpg', 82],
+            ['reel', 'Um dia de código', 'Bastidores: café, Laravel e muito deploy.', 'reel-1.jpg', 120],
+            ['reel', 'Combustível do dev', 'Nenhuma feature sai sem café.', 'reel-2.jpg', 94],
+            ['reel', 'O estúdio à noite', 'Luz baixa, foco alto.', 'reel-3.jpg', 101],
+        ];
+        foreach ($posts as $i => [$type, $title, $caption, $img, $likes]) {
+            Post::create(['type' => $type, 'title' => $title, 'caption' => $caption, 'image_path' => "images/seed/{$img}", 'likes' => $likes, 'sort' => $i]);
+        }
+
+        Service::query()->delete();
+        $services = [
+            ['dev', 'code', 'Web Apps em Laravel', 'Sistemas internos, portais e áreas de cliente.', ['Laravel', 'Alpine', 'MySQL']],
+            ['dev', 'api', 'APIs & Integrações', 'ERP, pagamentos, CRM e WhatsApp conectados.', ['REST', 'Webhooks', 'OAuth']],
+            ['dev', 'layers', 'SaaS sob medida', 'Multiempresa, planos e cobrança recorrente.', ['Multi-tenant', 'Assinaturas', 'Redis']],
+            ['dev', 'gear', 'Automação', 'Filas, rotinas agendadas e relatórios automáticos.', ['Queues', 'Scheduler', 'Docker']],
+            ['design', 'layout', 'UI/UX', 'Fluxos claros, wireframes e protótipos navegáveis.', ['Figma', 'Pesquisa']],
+            ['design', 'rocket', 'Landing pages', 'Páginas rápidas e focadas em conversão.', ['SEO', 'Copy']],
+            ['design', 'palette', 'Identidade visual', 'Logo, cores e tipografia que contam sua história.', ['Branding']],
+            ['design', 'phone', 'Social media', 'Templates e posts consistentes com a marca.', ['Carrosséis', 'Reels']],
+        ];
+        foreach ($services as $i => [$cat, $icon, $title, $desc, $tags]) {
+            Service::create(['category' => $cat, 'icon' => $icon, 'title' => $title, 'description' => $desc, 'tags' => $tags, 'sort' => $i]);
+        }
+
+        Project::query()->delete();
+        $projects = [
+            ['Agenda SaaS', 'Agendamento online multiempresa com cobrança recorrente.', ['Laravel', 'Alpine', 'Assinaturas'], 'post-2.jpg'],
+            ['Hub de integrações', 'ERP, loja virtual e marketplace sincronizados.', ['API', 'Queues'], 'post-1.jpg'],
+            ['Painel de crescimento', 'Indicadores de vendas e operação em tempo real.', ['Dashboards', 'Redis'], 'post-3.jpg'],
+            ['Marca do estúdio', 'Identidade visual, sinalização neon e social media.', ['Branding', 'Design'], 'post-4.jpg'],
+            ['Método de entrega', 'Processo em cinco etapas com entregas a cada sprint.', ['Processo', 'Gestão'], 'post-5.jpg'],
+        ];
+        foreach ($projects as $i => [$title, $desc, $tags, $img]) {
+            Project::create(['title' => $title, 'description' => $desc, 'tags' => $tags, 'image_path' => "images/seed/{$img}", 'sort' => $i]);
+        }
+    }
+}
