@@ -150,8 +150,26 @@ cv2.imwrite(O + 'scene.jpg', base, [cv2.IMWRITE_JPEG_QUALITY, 93])
 cv2.imwrite(O + 'face.png', base[212:248, 815:895])
 cv2.imwrite(O + 'hand.png', base[428:480, 870:940])
 
+# ---- v3: brilho do neon (a partir dos tubos da imagem) e primeiro plano (mesa/placa na frente do painel) ----
+def _glow(m, col, k):
+    g = cv2.GaussianBlur(m, (0, 0), 9) * 1.4 + cv2.GaussianBlur(m, (0, 0), 3) * 0.7 + cv2.GaussianBlur(m, (0, 0), 22) * 0.9
+    out = np.zeros(m.shape + (4,), np.uint8); out[..., :3] = col; out[..., 3] = (np.clip(g * k, 0, 1) * 255).astype(np.uint8)
+    return out
+def _biggest(m):
+    n, lab, st, _ = cv2.connectedComponentsWithStats((m > .3).astype(np.uint8))
+    k = 1 + np.argmax(st[1:, 4]); return m * cv2.dilate((lab == k).astype(np.uint8), np.ones((5, 5), np.uint8))
+c = base[0:300, 880:1170].astype(np.float32); bb, gg, rr = c[..., 0], c[..., 1], c[..., 2]
+orange = _biggest(np.clip((rr - 180) / 50, 0, 1) * np.clip((rr - bb - 90) / 40, 0, 1) * np.clip((gg - 90) / 40, 0, 1))
+blue = np.clip((bb - 150) / 50, 0, 1) * np.clip((bb - rr - 60) / 40, 0, 1)
+Image.fromarray(_glow(orange, (255, 140, 45), 1.0)).save(O + 'neon-glow.png')
+Image.fromarray(_glow(blue, (70, 140, 255), 1.2)).save(O + 'logo-glow.png')
+fgc = cv2.cvtColor(base[596:756, 0:770], cv2.COLOR_BGR2RGB)
+yy, xx = np.mgrid[596:756, 0:770]
+fa = np.clip((yy - 652) / 3, 0, 1); fa[(xx >= 95) & (xx <= 236) & (yy >= 598)] = 1
+Image.fromarray(np.dstack([fgc, (fa * 255).astype(np.uint8)])).save(O + 'foreground.png')
+
 import shutil
-for f in ['scene.jpg','dog.png','plant.png','face.png','hand.png','avatar.png']:
+for f in ['scene.jpg','dog.png','plant.png','face.png','hand.png','avatar.png','neon-glow.png','logo-glow.png','foreground.png']:
     shutil.copy('out/'+f, '../../public/images/scene/'+f)
 for f in os.listdir('out'):
     if f.startswith(('hl-','post-')): shutil.copy('out/'+f, '../../public/images/seed/'+f)

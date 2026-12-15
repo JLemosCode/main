@@ -7,6 +7,7 @@
  *  Processo     seção FIXA: o scroll troca a palavra gigante e acende as etapas uma a uma
  *  Projetos     ANEL 3D de cards que gira com o scroll (no celular vira carrossel normal)
  *  Contato      as letras do título CAEM na tela, o formulário abre como a tampa de um notebook
+ *  Celular      home = cena em tela cheia (você + pug); perfil estilo app abre pela barra inferior
  *
  * Com "reduzir movimento" ligado no sistema, nada disso roda e o conteúdo aparece direto.
  */
@@ -37,72 +38,9 @@ export function initEffects() {
     const mm = gsap.matchMedia();
     const desktop = '(min-width: 900px) and (min-height: 600px)';
 
-    // ---------- títulos ----------
-    $$('[data-fx=flip]').forEach((h) => {
-        gsap.from(split(h), {
-            rotationX: -100, y: 30, opacity: 0, transformOrigin: '50% 100% -20px',
-            duration: 0.8, ease: 'back.out(2)', stagger: 0.018,
-            scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' },
-        });
-    });
-    $$('[data-fx=scatter]').forEach((h) => {
-        gsap.from(split(h), {
-            x: () => rnd(-260, 260), y: () => rnd(-200, 200), rotation: () => rnd(-160, 160), scale: () => rnd(0.2, 2.2), opacity: 0,
-            ease: 'power3.out', stagger: { each: 0.01, from: 'random' },
-            scrollTrigger: { trigger: h, start: 'top 95%', end: 'top 45%', scrub: 0.8 },
-        });
-    });
-    $$('[data-fx=drop]').forEach((h) => {
-        gsap.from(split(h), {
-            y: () => -rnd(400, 900), rotation: () => rnd(-120, 120), opacity: 0,
-            duration: () => rnd(0.9, 1.5), ease: 'bounce.out', stagger: { each: 0.025, from: 'random' },
-            scrollTrigger: { trigger: h, start: 'top 80%', toggleActions: 'play none none reverse' },
-        });
-    });
-
-    // ---------- cards que caem e quicam ----------
-    $$('[data-fx=fall]').forEach((box) => {
-        gsap.from(box.children, {
-            y: () => -innerHeight * rnd(0.55, 0.8), rotation: () => rnd(-35, 35), opacity: 0,
-            duration: 1.3, ease: 'bounce.out', stagger: 0.14,
-            scrollTrigger: { trigger: box, start: 'top 75%', toggleActions: 'play none none reverse' },
-        });
-    });
-
-    // ---------- cards distribuídos como cartas ----------
-    $$('[data-fx=deal]').forEach((box) => {
-        gsap.from(box.children, {
-            x: -520, y: 120, rotationY: -90, rotation: () => rnd(-25, 25), opacity: 0, transformPerspective: 900,
-            duration: 1, ease: 'power3.out', stagger: 0.12,
-            scrollTrigger: { trigger: box, start: 'top 80%', toggleActions: 'play none none reverse' },
-        });
-    });
-
-    // ---------- terminal girando em 3D ----------
-    $$('[data-fx=term]').forEach((t) => {
-        gsap.fromTo(t, { rotationY: -55, rotationX: 18, z: -300, opacity: 0.2, transformPerspective: 1200 }, {
-            rotationY: 0, rotationX: 0, z: 0, opacity: 1, ease: 'none',
-            scrollTrigger: { trigger: t, start: 'top bottom', end: 'top 30%', scrub: 0.6 },
-        });
-    });
-
-    // ---------- mockup que se monta ----------
-    $$('[data-fx=assemble]').forEach((m) => {
-        const tl = gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 90%', end: 'center 45%', scrub: 0.8 } });
-        tl.from(m, { rotationY: 35, rotationX: 15, transformPerspective: 1100, ease: 'none' }, 0)
-          .from($$('.blk', m), { x: () => rnd(-400, 400), y: () => rnd(-300, 300), rotation: () => rnd(-180, 180), scale: () => rnd(0.2, 0.6), opacity: 0, ease: 'power2.out', stagger: 0.05 }, 0)
-          .from($$('.sw', m), { y: 200, scale: 0, ease: 'back.out(3)', stagger: 0.06 }, 0.35);
-    });
-
-    // ---------- formulário abrindo como tampa ----------
-    $$('[data-fx=lid]').forEach((f) => {
-        gsap.from(f, {
-            rotationX: -85, transformOrigin: '50% 100%', transformPerspective: 1000, y: 60, opacity: 0,
-            duration: 1.2, ease: 'elastic.out(1, .6)',
-            scrollTrigger: { trigger: f, start: 'top 85%', toggleActions: 'play none none reverse' },
-        });
-    });
-
+    // Seções fixas (pin) PRIMEIRO: os efeitos criados depois já calculam suas posições
+    // contando o espaço extra que elas ocupam. Criar na ordem errada fazia animações
+    // dispararem no lugar errado e pararem pela metade.
     mm.add(desktop, () => {
         // ---------- mergulho no notebook ----------
         const hero = $('#inicio');
@@ -170,6 +108,85 @@ export function initEffects() {
                 ring.remove(); car.classList.remove('ring'); delete car.dataset.ring; car._go = null;
             };
         }
+    });
+
+    // ---------- títulos ----------
+    $$('[data-fx=flip]').forEach((h) => {
+        gsap.from(split(h), {
+            rotationX: -100, y: 30, opacity: 0, transformOrigin: '50% 100% -20px',
+            duration: 0.8, ease: 'back.out(2)', stagger: 0.018,
+            scrollTrigger: { trigger: h, start: 'top 85%', toggleActions: 'play none none reverse' },
+        });
+    });
+    $$('[data-fx=scatter]').forEach((h) => {
+        gsap.from(split(h), {
+            x: () => rnd(-260, 260), y: () => rnd(-200, 200), rotation: () => rnd(-160, 160), scale: () => rnd(0.2, 2.2), opacity: 0,
+            ease: 'power3.out', stagger: { each: 0.01, from: 'random' },
+            scrollTrigger: { trigger: h, start: 'top 95%', end: 'top 45%', scrub: 0.8 },
+        });
+    });
+    $$('[data-fx=drop]').forEach((h) => {
+        gsap.from(split(h), {
+            y: () => -rnd(400, 900), rotation: () => rnd(-120, 120), opacity: 0,
+            duration: () => rnd(0.9, 1.5), ease: 'bounce.out', stagger: { each: 0.025, from: 'random' },
+            scrollTrigger: { trigger: h, start: 'top 80%', toggleActions: 'play none none reverse' },
+        });
+    });
+
+    // ---------- cards que caem e quicam (no celular: sobem com leve giro, sem passar por cima do título) ----------
+    const phone = matchMedia('(max-width: 767px)').matches;
+    $$('[data-fx=fall]').forEach((box) => {
+        if (phone) {
+            gsap.from(box.children, {
+                y: 70, rotation: () => rnd(-5, 5), opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.12,
+                scrollTrigger: { trigger: box, start: 'top 88%', toggleActions: 'play none none reverse' },
+            });
+            return;
+        }
+        gsap.from(box.children, {
+            y: -160, rotation: () => rnd(-10, 10), opacity: 0,
+            duration: 1, ease: 'bounce.out', stagger: 0.12, immediateRender: true,
+            scrollTrigger: { trigger: box, start: 'top 80%', toggleActions: 'play none none none' },
+        });
+    });
+
+    // ---------- cards distribuídos como cartas ----------
+    $$('[data-fx=deal]').forEach((box) => {
+        gsap.from(box.children, {
+            x: -520, y: 120, rotationY: -90, rotation: () => rnd(-25, 25), opacity: 0, transformPerspective: 900,
+            duration: 1, ease: 'power3.out', stagger: 0.12,
+            scrollTrigger: { trigger: box, start: 'top 80%', toggleActions: 'play none none reverse' },
+        });
+    });
+
+    // ---------- terminal girando em 3D ----------
+    $$('[data-fx=term]').forEach((t) => {
+        gsap.fromTo(t, { rotationY: -55, rotationX: 18, z: -300, opacity: 0.2, transformPerspective: 1200 }, {
+            rotationY: 0, rotationX: 0, z: 0, opacity: 1, ease: 'none',
+            scrollTrigger: { trigger: t, start: 'top bottom', end: 'top 30%', scrub: 0.6 },
+        });
+    });
+
+    // ---------- mockup que se monta ----------
+    $$('[data-fx=assemble]').forEach((m) => {
+        const tl = gsap.timeline({ scrollTrigger: { trigger: m, start: 'top 90%', end: 'center 45%', scrub: 0.8 } });
+        tl.from(m, { rotationY: 35, rotationX: 15, transformPerspective: 1100, ease: 'none' }, 0)
+          .from($$('.blk', m), { x: () => rnd(-400, 400), y: () => rnd(-300, 300), rotation: () => rnd(-180, 180), scale: () => rnd(0.2, 0.6), opacity: 0, ease: 'power2.out', stagger: 0.05 }, 0)
+          .from($$('.sw', m), { y: 200, scale: 0, ease: 'back.out(3)', stagger: 0.06 }, 0.35);
+    });
+
+    // ---------- formulário abrindo como tampa ----------
+    $$('[data-fx=lid]').forEach((f) => {
+        gsap.from(f, {
+            rotationX: -85, transformOrigin: '50% 100%', transformPerspective: 1000, y: 60, opacity: 0,
+            duration: 1.2, ease: 'elastic.out(1, .6)',
+            scrollTrigger: { trigger: f, start: 'top 85%', toggleActions: 'play none none reverse' },
+        });
+    });
+
+    mm.add('(max-width: 767px)', () => {
+        // ---------- celular: a chamada da home entra ao abrir a página ----------
+        gsap.from('.m-caption > *, .m-herobar', { y: 24, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', delay: 0.3 });
     });
 
     // recalcula depois que as imagens carregam (alturas mudam)

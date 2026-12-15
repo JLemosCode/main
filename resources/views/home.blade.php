@@ -9,6 +9,7 @@
     <nav id="dots" class="dots" aria-label="Seções"></nav>
 
     <main x-data>
+        @include('site.mobile-profile')
         @include('site.scene')
         @include('site.sections')
     </main>

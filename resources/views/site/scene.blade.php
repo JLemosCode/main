@@ -4,15 +4,16 @@
 
     <div id="stage" class="stage">
         <div id="stageInner" class="stage-inner">
-            <img class="layer" src="{{ asset('images/scene/scene.jpg') }}" width="1344" height="756" alt="Estúdio à noite: desenvolvedor no notebook, pug com óculos VR e placa neon Develop Innovate Grow">
+            <img class="layer" src="{{ asset('images/scene/scene.jpg') }}" width="1344" height="756" alt="Estúdio">
 
             {{-- planta: folhas recortadas, deformadas na GPU sobre o fundo parado --}}
             <img id="plantImg" class="cut" style="left:0;top:150px;width:225px;height:328px" src="{{ asset('images/scene/plant.png') }}" alt="">
             <canvas id="plantGl" class="warp"></canvas>
 
             {{-- luzes --}}
-            <div class="glow neon-frame"></div>
-            <div class="glow neon-logo"></div>
+            {{-- brilho gerado a partir dos próprios tubos de neon da imagem: segue o contorno exato do quadro --}}
+            <img class="glow neon-frame" src="{{ asset('images/scene/neon-glow.png') }}" alt="">
+            <img class="glow neon-logo" src="{{ asset('images/scene/logo-glow.png') }}" alt="">
             <div class="glow lamp-bulb"></div>
             <div class="glow globe"></div>
             <div class="glow screen-light"></div>
@@ -46,11 +47,29 @@
             <div id="bubbleDog" class="bubble" style="left:1150px;top:378px"><span>Au! Au!</span></div>
 
             @include('site.panel')
+
+            {{-- primeiro plano: mesa, caderno, caneca e a placa "Lemos" ficam NA FRENTE do painel (profundidade real) --}}
+            <img class="fg" src="{{ asset('images/scene/foreground.png') }}" alt="">
         </div>
     </div>
 
     <div class="dive" id="dive" aria-hidden="true"></div>
     <div class="dive dive-out" id="diveOut" aria-hidden="true"></div>
-    <div id="hint" class="scene-hint">Passe o mouse perto do pug · clique nos destaques e posts do perfil</div>
+    {{-- celular: barra do topo e chamada sobre a cena --}}
+    <div class="m-herobar" x-data>
+        <b>{{ $profile->handle }}</b>
+        <button @click="$store.dash.open()" aria-label="Atividade"><x-icon name="heart" /></button>
+        <button @click="$store.ui.menu = true" aria-label="Menu"><x-icon name="menu" /></button>
+    </div>
+    <div class="m-caption" x-data>
+        <b>Prazer, {{ $profile->name }} 👋</b>
+        <span>Desenvolvimento e design. O pug é o revisor oficial de pull requests.</span>
+        <div class="m-cta">
+            <button class="pri" @click="$store.dm.open()">Mandar {{ $profile->dm_keyword }}</button>
+            <button @click="$store.ui.profile = true">Ver perfil</button>
+        </div>
+        <button class="m-motion" id="motionBtn" type="button"><x-icon name="phone" /><span>Incline o celular: o pug acompanha</span></button>
+    </div>
+    <div id="hint" class="scene-hint"></div>
     <a href="#dev" class="scroll-hint"><i></i>Role para ver os serviços</a>
 </section>

@@ -8,6 +8,13 @@ export function registerStores(Alpine, panel, routes) {
     // ---------- interface geral ----------
     Alpine.store('ui', {
         menu: false,
+        profile: false,   // celular: tela de perfil aberta pela barra inferior
+        sec: 'inicio',    // celular: seção visível (acende a aba da barra)
+        go(id) {
+            this.profile = false;
+            this.menu = false;
+            requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' }));
+        },
         msg: '',
         _t: null,
         toast(m) {

@@ -11,6 +11,7 @@ Este documento explica como o site foi montado, como os efeitos funcionam e como
 5. [O chat (DM): como funciona, se é real e como melhorar](#5-o-chat-dm-como-funciona-se-é-real-e-como-melhorar)
 6. [Como atualizar o conteúdo da tela](#6-como-atualizar-o-conteúdo-da-tela)
 7. [Testes, publicação e problemas comuns](#7-testes-publicação-e-problemas-comuns)
+8. [Versão para celular](#8-versão-para-celular)
 
 ---
 
@@ -131,7 +132,8 @@ window.__pressHold = [1,0,0,0]   // força a pressão dos 4 dedos; use null para
 
 | Efeito | Como | Onde |
 | --- | --- | --- |
-| Placa neon falhando | `box-shadow` laranja com `mix-blend-mode: screen` e animação `neon` | `.neon-frame` em `site.css` |
+| Placa neon falhando | Brilho gerado **a partir dos próprios tubos de neon da imagem** (`neon-glow.png`, `logo-glow.png`): segue o contorno exato do quadro. Fica sobreposto com `mix-blend-mode: screen` e a animação `neon` faz a falha. | `.neon-frame`, `.neon-logo` em `site.css` |
+| Profundidade (mesa na frente do painel) | `foreground.png`: recorte da mesa, caderno, caneca e placa "Lemos", desenhado **por cima** do painel de perfil. O painel fica "atrás" da mesa, como na foto. | `.fg` em `scene.blade.php` |
 | Luminárias pulsando | Gradientes radiais com animação `pulse` | `.lamp-bulb`, `.globe` |
 | Luz da tela no rosto | Gradiente azul com `soft-light` e tremulação | `.screen-light` |
 | Poeira na luz | Canvas 2D com partículas que só brilham dentro do cone de luz | `drawDust()` em `scene.js` |
@@ -142,9 +144,19 @@ window.__pressHold = [1,0,0,0]   // força a pressão dos 4 dedos; use null para
 
 O painel da ilustração está levemente em perspectiva. O painel HTML (`.ig`) é desenhado num retângulo de 451 × 635 e "projetado" sobre os 4 cantos do painel da imagem com uma matriz `matrix3d` em `site.css`. É uma homografia calculada a partir dos cantos TL(240,17), TR(691,40), BR(692,638) e BL(240,652).
 
-Por isso **o painel não pode ser movido nem ficar transparente**: ele cobre o painel original da imagem.
+Por isso **o painel não pode ser movido nem ficar transparente**: ele cobre o painel original da imagem. A mesa e a placa "Lemos" vêm depois do painel no HTML (camada `.fg`) para ficarem na frente dele.
 
-### 2.6 Sem WebGL ou com "reduzir movimento"
+### 2.6 Navegação lateral (desktop)
+
+Os pontos à direita ficam numa cápsula de vidro:
+- a seção atual vira uma barra laranja com o nome;
+- a próxima pulsa e mostra "Próximo · nome";
+- passando o mouse, todos os nomes aparecem;
+- a seta laranja embaixo leva para a próxima seção.
+
+O código fica em `fullpage.js` (função `mark`), e os estilos, em `.dots` no `site.css`.
+
+### 2.7 Sem WebGL ou com "reduzir movimento"
 
 - **Sem WebGL:** as camadas aparecem como imagens paradas (`.cut`), sem buraco na cena.
 - **Com "reduzir movimento" ligado no sistema:** nenhuma animação roda e o conteúdo aparece direto.
@@ -186,7 +198,10 @@ Os efeitos são ligados por atributos no HTML:
 <form data-fx="lid">…</form>   <!-- abre como tampa -->
 ```
 
-Para criar um efeito novo, adicione um bloco em `initEffects()` seguindo o mesmo padrão. A documentação do GSAP está em https://gsap.com/docs/v3/Plugins/ScrollTrigger/. Elementos com a classe `.rv` continuam usando a revelação simples por CSS.
+Para criar um efeito novo, adicione um bloco em `initEffects()` seguindo o mesmo padrão. Duas regras evitam bugs:
+
+- **Não use `transition: transform` no CSS** de um elemento que o GSAP anima. A transição do CSS "briga" com o GSAP e o elemento fica parado no meio do caminho, com cards tortos e sobrepostos. Para o efeito de hover, use a propriedade independente `translate` (ex.: `.card:hover { translate: 0 -6px }`).
+- **Seções fixas (`pin`) são criadas antes dos demais efeitos** (primeiro bloco de `initEffects()`), porque elas adicionam espaço à página. Uma seção fixa nova deve entrar nesse bloco. A documentação do GSAP está em https://gsap.com/docs/v3/Plugins/ScrollTrigger/. Elementos com a classe `.rv` continuam usando a revelação simples por CSS.
 
 ---
 
@@ -376,6 +391,44 @@ php artisan test
 | Imagens enviadas pelo painel não aparecem | Falta o link do storage | `php artisan storage:link` |
 | Contato salvo, mas o e-mail não chega | `MAIL_*` não configurado, ou e-mail do perfil vazio | Seção 4. Veja também `storage/logs/laravel.log` |
 | Planta, pug, olhos e dedos parados | Navegador sem WebGL ou "reduzir movimento" ligado | Comportamento esperado; a cena continua íntegra |
+| Cards ou letras parados tortos no meio da animação | `transition: transform` no CSS do elemento | Use `translate` no hover (veja a seção 3) |
 | Efeitos de scroll "pulando" | Alturas mudaram depois do carregamento | Já há `ScrollTrigger.refresh()` no `load`; após mudanças grandes, recarregue |
 | `/register` dá 404 | Já existe um usuário (proteção) | `ALLOW_REGISTRATION=true` no `.env` temporariamente |
 | Mudança em JS/CSS não aparece | Assets não recompilados | `npm run build` (ou deixe `npm run dev` rodando) |
+
+---
+
+## 8. Versão para celular
+
+Abaixo de **768 px** de largura, o site muda de layout. O desktop continua igual.
+
+| Parte | Como fica no celular | Arquivo |
+| --- | --- | --- |
+| Home | A cena ocupa a tela inteira, enquadrada em você e no pug: da cabeça (y 190) às patas (y 735). O `fit()` calcula a escala para caber entre a barra do topo e a chamada de baixo. A barra do topo tem o seu @ e os ícones; embaixo ficam a chamada e os botões "Mandar BUILD" e "Ver perfil". | `scene.blade.php` (`.m-herobar`, `.m-caption`) e `fit()` em `scene.js` |
+| Pug no celular | A cabeça segue a **inclinação do aparelho** (giroscópio, evento `deviceorientation`). A primeira leitura vira o "centro". Se não houver sensor, ele segue o toque e, parado, olha em volta sozinho. | `scene.js` (bloco "o pug segue a inclinação do aparelho") |
+| Perfil (estilo Instagram) | Abre como uma tela por cima, pela aba **Perfil** da barra inferior ou pelo botão "Ver perfil". A seta no topo volta para o início. | `resources/views/site/mobile-profile.blade.php` |
+| Navegação | Barra inferior fixa: Início, Serviços, botão de DM em destaque, Projetos e Perfil (com a sua foto). A aba da seção visível fica acesa. | `mobile-profile.blade.php` (`.m-nav`), `ui.go()` em `stores.js` e `fullpage.js` |
+| Janelas | Stories, posts e DM abrem em tela cheia. O painel profissional e o menu sobem de baixo. | bloco `CELULAR` em `site.css` |
+| Seções | Sem seções fixas. Os cards de serviço sobem com um leve giro, sem passar por cima do título. O processo vira lista e os projetos viram carrossel com arraste. | `effects.js` |
+
+### Giroscópio: o que saber
+
+| Plataforma | Como funciona |
+| --- | --- |
+| **Android** | Funciona direto, mas **o site precisa estar em HTTPS**. Em `http://` (ou num IP da rede local) o navegador não envia os dados do sensor. |
+| **iPhone / iPad** | A Apple exige que a pessoa toque num botão e aceite a permissão. Por isso aparece o botão "Toque para o pug seguir o celular". Depois de aceita, a dica some sozinha. |
+| **Sem sensor ou permissão negada** | O pug segue o toque na tela e, parado por 3 s, olha em volta sozinho. |
+
+Para testar no computador, use as DevTools do Chrome (⋮ › More tools › Sensors › Orientation) ou rode no console:
+
+```js
+dispatchEvent(Object.assign(new Event('deviceorientation'), { gamma: 30, beta: 45 }))
+```
+
+Para mudar a sensibilidade, ajuste `tilt.x * 9` e `tilt.y * 6` no `loop` de `scene.js`.
+
+Regras seguidas:
+- **Toque:** todos os alvos de toque têm pelo menos 44 px e os botões ficam afastados entre si.
+- **Telas com notch:** a barra inferior respeita a área segura do iPhone (`env(safe-area-inset-bottom)`).
+
+Para mudar o ponto de quebra, troque `767px` no bloco `CELULAR` de `site.css`, em `phone` (`scene.js`) e em `effects.js`.

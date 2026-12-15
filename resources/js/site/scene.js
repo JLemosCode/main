@@ -21,12 +21,27 @@ export function initScene() {
     const sec = $('#inicio');
     const stage = $('#stage');
     let scale = 1;
+    const phone = matchMedia('(max-width: 767px)');
+    phone.addEventListener('change', () => fit());
 
     // ---------- encaixe ----------
     const fit = () => {
         const w = sec.clientWidth;
         const h = sec.clientHeight;
         let cx = W / 2;
+        if (phone.matches) {
+            // celular: cena em tela cheia com você e o pug (de y 190, cabeça, a y 735, patas)
+            // enquadrados entre a barra do topo e a chamada de baixo
+            const navH = document.getElementById('mNav')?.offsetHeight || 64;
+            const capH = document.querySelector('.m-caption')?.offsetHeight || 220;
+            const topPad = 52;
+            const avail = h - navH - capH + 40;           // a chamada pode cobrir um pouco do chão
+            const S0 = 190, S1 = 735;
+            scale = Math.min(w / 440, (avail - topPad) / (S1 - S0));
+            const ty = topPad + Math.max(0, (avail - topPad - (S1 - S0) * scale) / 2) - S0 * scale;
+            stage.style.transform = `translate(${w / 2 - 975 * scale}px, ${ty}px) scale(${scale})`;
+            return;
+        }
         if (w / h >= 1.05) {
             scale = Math.max(w / W, h / H); // cobre a tela…
             scale = Math.min(scale, h / 668); // …sem cortar o painel
@@ -43,12 +58,41 @@ export function initScene() {
     fit();
 
     // ---------- mouse ----------
-    let sx = W / 2, sy = H / 2;
-    addEventListener('pointermove', (e) => {
+    let sx = W / 2, sy = H / 2, lastMove = 0;
+    const aim = (e) => {
         const r = stage.getBoundingClientRect();
         sx = (e.clientX - r.left) / scale;
         sy = (e.clientY - r.top) / scale;
-    }, { passive: true });
+        lastMove = performance.now();
+    };
+    addEventListener('pointermove', aim, { passive: true });
+    addEventListener('pointerdown', aim, { passive: true }); // no celular, o pug olha para onde você toca
+
+    // ---------- celular: o pug segue a inclinação do aparelho ----------
+    // gamma = inclinar para os lados (-90..90), beta = para frente/trás. A primeira leitura vira o "centro".
+    let tilt = null, base0 = null;
+    const onTilt = (e) => {
+        if (e.gamma == null) return;
+        base0 ??= { b: e.beta ?? 45 };
+        tilt = { x: clamp(e.gamma, -35, 35), y: clamp((e.beta ?? 45) - base0.b, -25, 25) };
+        lastMove = performance.now();
+    };
+    const motionBtn = $('#motionBtn');
+    const label = motionBtn?.querySelector('span');
+    let gotTilt = false;
+    addEventListener('deviceorientation', (e) => {
+        if (e.gamma == null) return;
+        onTilt(e);
+        if (!gotTilt && motionBtn) { gotTilt = true; label.textContent = 'Incline o celular: o pug acompanha'; motionBtn.classList.add('ok'); }
+    });
+    // iPhone/iPad: o sensor só libera depois de um toque e da permissão do usuário.
+    // Em Android os eventos chegam direto (o site precisa estar em HTTPS) e o botão vira só uma dica.
+    const needsAsk = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+    if (needsAsk && label) label.textContent = 'Toque para o pug seguir o celular';
+    motionBtn?.addEventListener('click', async () => {
+        if (!needsAsk) return;
+        try { await DeviceOrientationEvent.requestPermission(); } catch { /* recusou: segue com toque e olhar automático */ }
+    });
 
     // ---------- camadas deformadas (planta e pug) ----------
     const plant = createWarp($('#plantGl'), { src: $('#plantImg').src, x: 0, y: 150, w: 225, h: 328, pad: 12, mode: 0 });
@@ -133,7 +177,11 @@ export function initScene() {
     const loop = (t) => {
         const sec = t / 1000;
 
-        const dx = sx - 1128, dy = sy - 490;
+        // sem mouse/toque por 3s (comum no celular): o pug olha em volta sozinho
+        let tx = sx, ty = sy;
+        if (tilt) { tx = 1128 + tilt.x * 9; ty = 490 + tilt.y * 6; }
+        else if (t - lastMove > 3000) { tx = 1128 + Math.sin(t / 1700) * 260 + Math.sin(t / 640) * 40; ty = 430 + Math.sin(t / 2300) * 90; }
+        const dx = tx - 1128, dy = ty - 490;
         const shake = dh.shake > 0 ? Math.sin(t * 0.045) * 0.12 * dh.shake : 0;
         dh.shake = Math.max(0, dh.shake - 0.012);
         dh.r += (clamp(dx / 900, -0.2, 0.2) - dh.r) * 0.07;   // inclinação (rad)
