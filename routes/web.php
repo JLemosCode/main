@@ -16,6 +16,7 @@ Route::controller(InteractionController::class)->middleware('throttle:30,1')->gr
     Route::post('/posts/{post}/comments', 'comment')->middleware('throttle:6,1')->name('posts.comment');
     Route::post('/leads', 'lead')->middleware('throttle:5,1')->name('leads.store');
     Route::get('/stats/views', 'views')->name('stats.views');
+    Route::get('/ambiente', 'ambient')->name('ambient');
 });
 
 // Painel administrativo (Breeze)

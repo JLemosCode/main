@@ -19,15 +19,15 @@ class PortfolioSeeder extends Seeder
     {
         Profile::query()->updateOrCreate(['id' => 1], [
             'handle' => 'jlemos',
-            'name' => 'J. Lemos',
-            'category' => 'Estúdio de software & design',
-            'bio' => "🚀 Desenvolvedor de Software | Especialista Laravel\n🧩 Web Apps | APIs | Soluções SaaS\n📈 Ajudo empresas a escalar com tecnologia\n💬 Mande \"BUILD\" no DM para projetos",
-            'link_label' => 'jlemos.dev',
-            'link_url' => 'https://jlemos.dev',
-            'followers' => 126,
-            'following' => 77,
+            'name' => 'Jorge Lemos',
+            'category' => 'Estúdio de design & software',
+            'bio' => "🚀 Desenvolvedor | Designer \n🧩 Web Apps | APIs | SaaS | Layouts \n📈 Vamos escalar sua demanda com tecnologia\n💬 Mande \"BUILD\" no DM para projetos",
+            'link_label' => 'jlemos.digital',
+            'link_url' => 'https://jlemos.digital',
+            'followers' => 0,
+            'following' => 0,
             'dm_keyword' => 'BUILD',
-            'verified' => true,
+            'verified' => false,
         ]);
 
         $highlights = [

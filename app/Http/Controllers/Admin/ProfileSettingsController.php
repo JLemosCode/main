@@ -32,6 +32,9 @@ class ProfileSettingsController extends Controller
             'dm_keyword' => ['required', 'string', 'max:20'],
             'contact_email' => ['nullable', 'email', 'max:160'],
             'avatar' => ['nullable', 'image', 'max:2048'],
+            'weather_city' => ['nullable', 'string', 'max:80'],
+            'weather_lat' => ['nullable', 'numeric', 'between:-90,90'],
+            'weather_lon' => ['nullable', 'numeric', 'between:-180,180'],
         ]);
         unset($data['avatar']);
         $data['verified'] = $request->boolean('verified');

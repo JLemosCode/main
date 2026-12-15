@@ -8,6 +8,8 @@ use App\Models\Profile;
 use App\Models\User;
 use Database\Seeders\PortfolioSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Services\WeatherService;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class SiteTest extends TestCase
@@ -108,5 +110,35 @@ class SiteTest extends TestCase
         $this->get('/register')->assertOk();
         User::factory()->create();
         $this->get('/register')->assertNotFound();
+    }
+
+    public function test_weather_codes_map_to_scene_conditions(): void
+    {
+        $this->assertSame('clear', WeatherService::condition(0));
+        $this->assertSame('clouds', WeatherService::condition(3));
+        $this->assertSame('rain', WeatherService::condition(63));
+        $this->assertSame('rain', WeatherService::condition(81));
+        $this->assertSame('storm', WeatherService::condition(95));
+    }
+
+    public function test_ambient_returns_studio_weather_and_accepts_visitor_location(): void
+    {
+        Http::fake(['*open-meteo.com/*' => Http::response([
+            'utc_offset_seconds' => -10800,
+            'current' => ['temperature_2m' => 21.4, 'weather_code' => 61, 'is_day' => 0],
+            'daily' => ['sunrise' => ['2026-12-15T05:15'], 'sunset' => ['2026-12-15T18:50']],
+        ])]);
+
+        $this->getJson('/ambiente')->assertOk()
+            ->assertJson(['city' => 'São Paulo', 'source' => 'studio', 'weather' => ['condition' => 'rain', 'temperature' => 21.4]]);
+
+        $this->getJson('/ambiente?lat=-22.9&lon=-43.2')->assertOk()->assertJson(['source' => 'visitor', 'city' => null]);
+        $this->getJson('/ambiente?lat=200&lon=0')->assertUnprocessable();
+    }
+
+    public function test_ambient_survives_weather_api_failure(): void
+    {
+        Http::fake(['*' => Http::response('erro', 500)]);
+        $this->getJson('/ambiente')->assertOk()->assertJson(['weather' => null]);
     }
 }

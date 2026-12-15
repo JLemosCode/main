@@ -163,13 +163,56 @@ orange = _biggest(np.clip((rr - 180) / 50, 0, 1) * np.clip((rr - bb - 90) / 40, 
 blue = np.clip((bb - 150) / 50, 0, 1) * np.clip((bb - rr - 60) / 40, 0, 1)
 Image.fromarray(_glow(orange, (255, 140, 45), 1.0)).save(O + 'neon-glow.png')
 Image.fromarray(_glow(blue, (70, 140, 255), 1.2)).save(O + 'logo-glow.png')
-fgc = cv2.cvtColor(base[596:756, 0:770], cv2.COLOR_BGR2RGB)
-yy, xx = np.mgrid[596:756, 0:770]
-fa = np.clip((yy - 652) / 3, 0, 1); fa[(xx >= 95) & (xx <= 236) & (yy >= 598)] = 1
-Image.fromarray(np.dstack([fgc, (fa * 255).astype(np.uint8)])).save(O + 'foreground.png')
+# primeiro plano (caneca, placa, caderno e mesa redonda): recorte com IA da faixa x 0–560, y 560–756
+_fgs = new_session('isnet-general-use')
+fa = np.array(remove(Image.fromarray(cv2.cvtColor(base, cv2.COLOR_BGR2RGB)).crop((0, 560, 560, 756)), session=_fgs))[..., 3] / 255.0
+_fimg = cv2.cvtColor(base[560:756, 0:560], cv2.COLOR_BGR2RGB) / 255.0
+_fF = estimate_foreground_ml(_fimg, fa)
+Image.fromarray((np.dstack([_fF, fa]).clip(0, 1) * 255).astype(np.uint8)).save(O + 'foreground.png')
+
+# ---- v4: profundidade (camada do meio + fundo limpo), máscaras da janela, neon apagado, nuvens ----
+from PIL import ImageDraw
+_s2 = new_session('isnet-general-use')
+_rp = np.array(remove(Image.fromarray(cv2.cvtColor(base, cv2.COLOR_BGR2RGB)).crop((680, 130, 1100, 756)), session=_s2))[..., 3] / 255.0
+_rd = np.array(remove(Image.fromarray(cv2.cvtColor(base, cv2.COLOR_BGR2RGB)).crop((1040, 410, 1240, 740)), session=_s2))[..., 3] / 255.0
+ma = np.zeros((626, 560))
+ma[:, :420] = np.maximum(ma[:, :420], _rp); ma[280:610, 360:560] = np.maximum(ma[280:610, 360:560], _rd)
+mimg = cv2.cvtColor(base[130:756, 680:1240], cv2.COLOR_BGR2RGB) / 255.0
+mF = estimate_foreground_ml(mimg, ma)
+Image.fromarray((np.dstack([mF, ma]).clip(0, 1) * 255).astype(np.uint8)).save(O + 'mid.png')
+hole2 = np.zeros(base.shape[:2], np.uint8); hole2[130:756, 680:1240] = (ma > .08) * 255
+hole2[560:756, 0:560] |= ((fa > .4) * 255).astype(np.uint8)
+hole2 = cv2.dilate(hole2, np.ones((9, 9), np.uint8))
+back = cv2.inpaint(base, hole2, 12, cv2.INPAINT_TELEA)
+kk = cv2.GaussianBlur(hole2.astype(np.float32) / 255, (0, 0), 6)[..., None]
+back = (back * (1 - kk) + cv2.GaussianBlur(back, (0, 0), 14) * kk).astype(np.uint8)
+cv2.imwrite(O + 'scene-back.jpg', back, [cv2.IMWRITE_JPEG_QUALITY, 90])
+
+# máscaras da janela (RGBA: o CSS usa o canal alfa)
+gm = Image.new('L', (240, 600), 0); dd = ImageDraw.Draw(gm)
+dd.polygon([(0, 0), (52, 0), (52, 548), (0, 548)], fill=255)
+dd.polygon([(76, 8), (200, 28), (200, 548), (76, 548)], fill=255)
+dd.polygon([(12, 505), (30, 468), (116, 468), (124, 500), (106, 590), (24, 590)], fill=0)
+glass = np.array(gm) / 255.0
+pl = np.zeros((600, 240)); pal = np.array(Image.open(O + 'plant.png'))[..., 3] / 255.0
+pl[150:150 + min(pal.shape[0], 450), :] = pal[:450, :240]
+glass = cv2.GaussianBlur(glass * (1 - np.clip(pl * 1.4, 0, 1)), (0, 0), .8)
+reg = cv2.cvtColor(base[:600, :240], cv2.COLOR_BGR2RGB).astype(np.float32)
+lum = .3 * reg[..., 0] + .59 * reg[..., 1] + .11 * reg[..., 2]
+yy2 = np.mgrid[0:600, 0:240][0]
+sky = np.clip((lum - 150) / 40, 0, 1) * np.clip((reg[..., 2] - reg[..., 0] + 5) / 25, 0, 1) * np.clip((330 - yy2) / 60, 0, 1)
+sky = cv2.GaussianBlur(sky, (0, 0), 1.2) * glass
+for nm, mm in [('mask-glass', glass), ('mask-sky', sky)]:
+    a8 = (mm * 255).astype(np.uint8)
+    Image.fromarray(np.dstack([np.full_like(a8, 255)] * 3 + [a8]), 'RGBA').save(O + nm + '.png')
+
+# neon apagado: mesmo formato do tubo, cor de vidro escuro
+core = np.clip(cv2.GaussianBlur(orange, (0, 0), 1.2) * 1.3 + cv2.GaussianBlur(orange, (0, 0), 4) * .5, 0, 1)
+no = np.zeros((300, 290, 4), np.uint8); no[..., 0] = 46; no[..., 1] = 38; no[..., 2] = 34; no[..., 3] = (core * 255).astype(np.uint8)
+Image.fromarray(no).save(O + 'neon-off.png')
 
 import shutil
-for f in ['scene.jpg','dog.png','plant.png','face.png','hand.png','avatar.png','neon-glow.png','logo-glow.png','foreground.png']:
+for f in ['scene.jpg','dog.png','plant.png','face.png','hand.png','avatar.png','neon-glow.png','logo-glow.png','foreground.png','mid.png','scene-back.jpg','mask-glass.png','mask-sky.png','neon-off.png']:
     shutil.copy('out/'+f, '../../public/images/scene/'+f)
 for f in os.listdir('out'):
     if f.startswith(('hl-','post-')): shutil.copy('out/'+f, '../../public/images/seed/'+f)

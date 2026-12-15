@@ -17,6 +17,12 @@
             <x-admin.field name="dm_keyword" label="Palavra do DM" :value="$profile->dm_keyword" />
         </div>
         <x-admin.field name="contact_email" label="E-mail que recebe os contatos" type="email" :value="$profile->contact_email" help="Configure o MAIL_* no .env para o envio funcionar." />
+        <div class="grid grid-cols-3 gap-4">
+            <x-admin.field name="weather_city" label="Cidade do clima da cena" :value="$profile->weather_city" />
+            <x-admin.field name="weather_lat" label="Latitude" :value="$profile->weather_lat" />
+            <x-admin.field name="weather_lon" label="Longitude" :value="$profile->weather_lon" />
+        </div>
+        <p class="text-xs text-gray-500 -mt-3">A cena mostra chuva, nuvens ou sol de acordo com o clima atual desta cidade. As coordenadas estão no Google Maps: clique com o botão direito no local.</p>
         <img src="{{ $profile->avatar_url }}" class="w-20 h-20 rounded-full object-cover" alt="">
         <x-admin.field name="avatar" label="Foto do perfil" type="file" />
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="verified" value="1" class="rounded" @checked(old('verified', $profile->verified))> Mostrar selo de verificado</label>

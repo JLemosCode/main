@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\Profile;
 use App\Models\ProfileVisit;
 use App\Notifications\NewLead;
+use App\Services\WeatherService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -103,6 +104,29 @@ class InteractionController extends Controller
         }
 
         return response()->json(['ok' => true], 201);
+    }
+
+    /**
+     * Clima para a cena. Sem coordenadas, usa a cidade do estúdio (configurada no painel).
+     * Com lat/lon (o visitante clicou em "usar minha localização"), usa o clima dele.
+     */
+    public function ambient(Request $request, WeatherService $weather): JsonResponse
+    {
+        $data = $request->validate([
+            'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lon'],
+            'lon' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
+        ]);
+
+        $profile = Profile::current();
+        $visitor = isset($data['lat'], $data['lon']);
+        $lat = $visitor ? (float) $data['lat'] : (float) ($profile->weather_lat ?? -23.5505);
+        $lon = $visitor ? (float) $data['lon'] : (float) ($profile->weather_lon ?? -46.6333);
+
+        return response()->json([
+            'city' => $visitor ? null : $profile->weather_city,
+            'source' => $visitor ? 'visitor' : 'studio',
+            'weather' => $weather->current($lat, $lon),
+        ]);
     }
 
     public function views(): JsonResponse

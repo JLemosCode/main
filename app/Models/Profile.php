@@ -13,6 +13,7 @@ class Profile extends Model
     protected $fillable = [
         'handle', 'name', 'category', 'bio', 'link_label', 'link_url', 'avatar_path',
         'followers', 'following', 'dm_keyword', 'contact_email', 'verified',
+        'weather_city', 'weather_lat', 'weather_lon',
     ];
 
     protected function casts(): array

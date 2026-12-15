@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'open_meteo' => [
+        // opcional: chave do plano comercial da Open-Meteo
+        'key' => env('OPEN_METEO_API_KEY'),
+    ],
+
 ];

@@ -1,7 +1,7 @@
 /**
  * Efeitos de scroll (GSAP + ScrollTrigger). Cada seção tem um efeito diferente:
  *
- *  Início       mergulho: a câmera dá zoom no notebook, a tela "acende" e escurece na próxima seção
+ *  Início       mergulho 3D: fundo, você+pug e mesa avançam em velocidades diferentes até entrar no notebook
  *  Dev          título vira letra por letra, cards CAEM do topo e quicam, terminal gira em 3D
  *  Design       a tela do mockup se MONTA com as peças voando, cards são "distribuídos" como cartas
  *  Processo     seção FIXA: o scroll troca a palavra gigante e acende as etapas uma a uma
@@ -45,7 +45,12 @@ export function initEffects() {
         // ---------- mergulho no notebook ----------
         const hero = $('#inicio');
         gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: '+=90%', pin: true, scrub: 0.6 } })
-            .to('#stageInner', { scale: 3.2, transformOrigin: '800px 425px', ease: 'power2.in' }, 0)
+            // profundidade: cada camada avança numa velocidade (fundo devagar, você e o pug médio, mesa rápido)
+            .to('#sceneTop', { opacity: 0, duration: 0.08 }, 0.02)    // revela o fundo sem pessoa (só agora as camadas se separam)
+            .to('.ly-back', { scale: 2.3, ease: 'power2.in' }, 0)
+            .to('.ly-ui', { scale: 2.3, ease: 'power2.in' }, 0)               // o painel acompanha o fundo e continua opaco (cobre o painel original da imagem)
+            .to('.ly-mid', { scale: 3.3, ease: 'power2.in' }, 0)
+            .to('.ly-front', { scale: 5, yPercent: 25, opacity: 0, ease: 'power2.in' }, 0)
             .to('.scene-hint, .scroll-hint', { opacity: 0, duration: 0.2 }, 0)
             .to('#dive', { opacity: 1, duration: 0.35, ease: 'power2.in' }, 0.3)          // luz azul da tela
             .to('#diveOut', { opacity: 1, duration: 0.3, ease: 'power1.in' }, 0.7);       // escurece até a cor da próxima seção

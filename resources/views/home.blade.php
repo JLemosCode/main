@@ -24,6 +24,7 @@
             comments: @js(url('/posts/__ID__/comments')),
             leads: @js(route('leads.store')),
             views: @js(route('stats.views')),
+            ambient: @js(route('ambient')),
         };
     </script>
 </x-site-layout>

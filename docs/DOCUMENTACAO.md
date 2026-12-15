@@ -12,6 +12,7 @@ Este documento explica como o site foi montado, como os efeitos funcionam e como
 6. [Como atualizar o conteúdo da tela](#6-como-atualizar-o-conteúdo-da-tela)
 7. [Testes, publicação e problemas comuns](#7-testes-publicação-e-problemas-comuns)
 8. [Versão para celular](#8-versão-para-celular)
+9. [Clima, horário, luz viva e profundidade](#9-clima-horário-luz-viva-e-profundidade)
 
 ---
 
@@ -92,6 +93,8 @@ O script `tools/scene/make_layers.py` (Python) faz tudo a partir de `tools/scene
 2. **Recorte das folhas:** *alpha matting* (biblioteca *pymatting*). Partimos de um mapa com "certamente folha", "certamente fundo" e "dúvida", e o algoritmo calcula a transparência fina de cada folha. Também estimamos a cor "pura" da folha, sem o fundo misturado.
 3. **Fundo limpo:** onde ficavam as folhas e a cabeça do pug, o fundo é reconstruído com *inpainting* (OpenCV) e suavizado. Esse fundo fica escondido atrás das camadas e só aparece nos poucos pixels revelados pelo movimento.
 4. **Rosto e mão:** são apenas recortes retangulares da imagem (`face.png`, `hand.png`), porque o deslocamento é zero nas bordas.
+
+Observação: a cena atual usa a **sua versão do `scene.jpg`, sem o painel antigo**. As camadas `face`, `hand`, `neon-*`, `foreground`, `mid` e `scene-back` foram geradas a partir dela. Já `plant.png` e `dog.png` vêm da ilustração original (`tools/scene/source.jpg`), porque nela a planta e a cabeça do pug ainda estão inteiras.
 
 Para trocar a ilustração, rode o script com a nova imagem e ajuste as coordenadas dele e de `resources/views/site/scene.blade.php`.
 
@@ -432,3 +435,86 @@ Regras seguidas:
 - **Telas com notch:** a barra inferior respeita a área segura do iPhone (`env(safe-area-inset-bottom)`).
 
 Para mudar o ponto de quebra, troque `767px` no bloco `CELULAR` de `site.css`, em `phone` (`scene.js`) e em `effects.js`.
+
+---
+
+## 9. Clima, horário, luz viva e profundidade
+
+### 9.1 O que muda na cena
+
+| Situação | O que acontece |
+| --- | --- |
+| **Dia** | Céu azul na janela, prédios mais claros, cena um pouco mais luminosa. As luminárias ficam fracas. Com sol, entram feixes de luz pela janela. |
+| **Tarde** (e amanhecer) | Céu rosa e dourado, luz quente na cena e feixes dourados com sol. |
+| **Noite** | Céu escuro com estrelas, cidade escurecida e cena mais escura. Neon e luminárias ficam no máximo. |
+| **Nublado** | Céu cinza e nuvens passando devagar. |
+| **Chuva** | Nuvens, gotas caindo lá fora e gotas paradas e escorrendo no vidro, com rastro. A cena fica menos saturada. |
+| **Tempestade** | Chuva forte, nuvens mais rápidas e relâmpagos que iluminam a janela. |
+
+O horário vem do **relógio de quem visita**:
+- **Tarde:** das 2h30 antes do pôr do sol até 25 min depois, e no amanhecer, que tem a mesma luz dourada.
+- **Noite:** depois disso, até 40 min antes do nascer do sol.
+- **Dia:** o resto.
+
+Os horários de nascer e pôr do sol vêm da API do clima. Sem a API, valem 6h e 18h30.
+
+### 9.2 De onde vem o clima
+
+```
+Navegador ──GET /ambiente──▶ InteractionController@ambient ──▶ App\Services\WeatherService ──▶ Open-Meteo
+                                (cache de 15 min por coordenada)
+```
+
+- **Padrão:** o clima da **cidade do estúdio**, configurada em **Painel › Perfil do site** (cidade, latitude e longitude; o padrão é São Paulo).
+- **Visitante:** no seletor da cena há o botão **"Usar minha localização"**. O navegador pede permissão e, se o visitante aceitar, a cena passa a mostrar o clima dele. Nada disso é salvo.
+- **Escolha manual:** no mesmo seletor dá para escolher **Dia, Tarde ou Noite** e **Sol, Nublado, Chuva ou Tempestade**. Isso também serve para mostrar a um cliente. "Voltar ao automático" desfaz a escolha.
+- **Se a API falhar:** a cena continua funcionando, com o horário pelo relógio e o clima limpo.
+
+Conversão dos códigos meteorológicos (WMO): `0–1` céu limpo · `2–3`, neblina e neve viram nublado · `51–67` e `80–82` chuva · `95–99` tempestade (`WeatherService::condition`).
+
+**Licença da Open-Meteo:** o uso gratuito é **não comercial**. Como o site é de uma empresa, o recomendado é assinar o plano comercial e colocar a chave no `.env`:
+
+```env
+OPEN_METEO_API_KEY=sua-chave
+```
+
+Com a chave, o serviço passa a usar o servidor comercial (`customer-api.open-meteo.com`) automaticamente.
+
+### 9.3 Como foi feito
+
+| Camada | Técnica | Arquivo |
+| --- | --- | --- |
+| Céu, estrelas e nuvens | Gradientes e uma textura de nuvens recortados pela **máscara do céu** (`mask-sky.png`, só o céu atrás dos prédios) | `.amb-sky`, `.amb-stars`, `.amb-clouds` em `site.css` |
+| Cidade e relâmpago | Camada recortada pela **máscara do vidro** (`mask-glass.png`: só os vidros, sem esquadria, vaso e folhas) | `.amb-city`, `.amb-flash` |
+| Chuva no vidro | Canvas 2D: gotas caindo e gotas escorrendo, recortadas pela máscara do vidro | `initAmbientScene()` em `resources/js/site/ambient.js` |
+| Feixes de sol | SVG desfocado com `mix-blend-mode: screen` | `.amb-beams` em `scene.blade.php` |
+| Cor da cena por horário e clima | Filtro CSS (`--grade`) aplicado nas camadas da imagem (`.grade`) | `GRADE` e `WGRADE` em `ambient.js` |
+| Estado | `#inicio` recebe `data-time` e `data-weather`; o CSS reage a esses atributos | `ambient.js` (store `amb`) |
+
+### 9.4 Luz viva
+
+- **O neon falha de verdade.** Em intervalos aleatórios, o tubo apaga: uma camada com o formato exato do tubo (`neon-off.png`) o escurece. O brilho, o reflexo laranja na parede (`.wall-spill`) e a luz no rosto (`.rim-light`) somem junto.
+- **Controle pelo JavaScript.** As falhas são comandadas pela variável `--neon`, de 0 a 1, em `ambient.js`.
+- **Intensidade por horário.** As luminárias e o neon variam com o horário pela variável `--lights`: 0,4 de dia, 0,75 à tarde e 1 à noite.
+
+### 9.5 Profundidade no mergulho
+
+A cena agora tem 4 camadas que avançam em **velocidades diferentes** quando o visitante rola a página, como uma câmera entrando no ambiente:
+
+| Camada | Conteúdo | Zoom no fim do mergulho |
+| --- | --- | --- |
+| `.ly-back` | Parede, janela, clima, planta e luzes | 2,3× |
+| `.ly-ui` | Painel de perfil e áreas clicáveis | 2,3× (acompanha o fundo) |
+| `.ly-mid` | Você, a poltrona e o pug (`mid.png`, recortado com IA) | 3,3× |
+| `.ly-front` | Mesa, caderno, caneca e placa | 5× (passa pela câmera e some) |
+
+**Como as camadas se separam sem buraco:**
+- **Em repouso:** a cena usa a imagem original (`scene.jpg`).
+- **Ao começar o mergulho:** ela dá lugar a `scene-back.jpg`, uma versão sem você, sem o pug e sem a mesa, com o fundo preenchido. Assim as camadas se separam sem deixar buracos.
+- **Ajustes:** as velocidades ficam no início de `initEffects()` (`effects.js`).
+
+### 9.6 Celular
+
+No celular a janela fica fora do enquadramento. Por isso aparecem a **cor da cena** (dia, tarde ou noite), os **feixes de sol** no chão e o **seletor de clima**, que fica abaixo do seu @.
+
+Uma ideia para depois: "gotas na lente" sobre a cena inteira quando chover.

@@ -7,6 +7,8 @@ Site em página única (fullpage), montado sobre a ilustração do estúdio. As 
 - **Personagem:** cada dedo aperta as teclas separadamente, com pausas, e a pálpebra desce de verdade quando ele pisca. Tudo é deformação suave da própria imagem, sem recortes visíveis. A luz da tela tremula no rosto.
 - **Luzes e café:** a placa neon falha de vez em quando, as luminárias pulsam, há poeira na luz e vapor sai do café.
 
+**Clima e horário reais:** a janela mostra dia, tarde ou noite pelo relógio do visitante. O clima (sol, nublado, chuva ou tempestade) é o da cidade do estúdio, ou o do visitante se ele permitir. Há chuva escorrendo no vidro, relâmpagos e feixes de sol. O neon falha e apaga o reflexo na parede, e o mergulho do scroll tem profundidade 3D em camadas. Detalhes na seção 9 da documentação.
+
 **Painel de perfil funcional.** Ele fica em cima do painel da imagem:
 
 - **Perfil:** seguir, compartilhar e "Painel profissional", com as visitas reais dos últimos 30 dias.
@@ -77,6 +79,18 @@ MAIL_MAILER=smtp        # para receber os contatos por e-mail
 Depois rode `php artisan migrate --seed --force`, `php artisan storage:link`, `npm run build` e `php artisan optimize`.
 
 Em **Perfil do site**, no painel, informe o e-mail que recebe os contatos. Cada pedido do formulário ou do DM dispara uma notificação.
+
+## Deploy na Hostinger
+
+Gera a pasta `dist/hostinger/` e o ZIP `dist/lemos-dev-studio-hostinger.zip` (mesmo padrão do HomeCare / Leva Já):
+
+```powershell
+.\scripts\pack-hostinger.bat
+# ou:
+.\scripts\pack-hostinger.ps1
+```
+
+Envie o conteúdo do ZIP para `public_html`, configure o `.env` (há um `.env.example` de produção no pacote) e finalize no SSH conforme `deploy/hostinger/INSTALL.md` (também vai dentro do ZIP).
 
 ## Onde mexer
 
