@@ -1,5 +1,4 @@
 <?php
-
 namespace Database\Seeders;
 
 use App\Models\Highlight;
@@ -32,17 +31,17 @@ class PortfolioSeeder extends Seeder
 
         $highlights = [
             ['projetos', 'Projetos', '#ff8a2a', [
-                ['Plataforma SaaS de agendamento', 'Multiempresa, pagamentos recorrentes e app para clientes. Laravel + Vue.'],
-                ['Integração ERP ↔ e-commerce', 'Estoque e pedidos sincronizados a cada minuto, sem planilhas.'],
+                ['Plataforma SaaS de agendamento', 'Que tal um sistema na nuvem que permite seu cliente marcar horários, aulas, salas ou serviços online de forma automática?'],
+                ['Integração ERP ↔ e-commerce', 'Estoque e pedidos sincronizados a cada minuto, tchau planilhas.'],
                 ['Portal do cliente', 'Segunda via, chamados e relatórios num só lugar.'],
             ]],
             ['servicos', 'Serviços', '#3d82ff', [
-                ['Web Apps', 'Sistemas sob medida em Laravel, rápidos e seguros.'],
+                ['Web Apps', 'Sistemas sob medida, rápidos e seguros.'],
                 ['APIs & Integrações', 'REST, webhooks, filas e conectores com qualquer serviço.'],
-                ['Design de interfaces', 'UI/UX, landing pages e identidade visual.'],
+                ['Design de interfaces', 'UI/UX, páginas web e identidade visual.'],
             ]],
             ['resultados', 'Resultados', '#16a34a', [
-                ['O que eu meço', 'Tempo economizado, erros evitados e conversão das páginas.'],
+                ['O que eu meço', 'Tempo economizado, erros evitados e conversão das páginas web.'],
                 ['Como eu mostro', 'Relatório simples ao fim de cada sprint, com o antes e o depois.'],
             ]],
             ['dicas', 'Dicas', '#eab308', [
@@ -56,7 +55,7 @@ class PortfolioSeeder extends Seeder
             ]],
             ['sobre', 'Sobre', '#ff8a2a', [
                 ['Oi, eu sou o Lemos', 'Desenvolvedor de software e designer. Transformo ideias em sistemas que funcionam.'],
-                ['Minha stack', 'Laravel, PHP, Alpine, Vue, MySQL, Redis, filas, Docker e Figma.'],
+                ['Minha stack', 'PHP, React, Tailwind, jQuery, MySQL, Redis, Docker e Figma.'],
                 ['Bora construir?', 'Toque em Contato ou mande BUILD no DM.'],
             ]],
         ];

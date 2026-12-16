@@ -149,6 +149,39 @@ body.site {
     border-color: #fff;
     animation: ping 1.8s ease-out infinite;
 }
+
+/*texto menu lateral*/
+.dots button[data-go] {
+    position: relative;
+}
+
+.dots button[data-go] i {
+    position: relative;
+}
+
+.dots button[data-go] span {
+    position: absolute;
+    right: calc(100% + 12px);
+    top: 50%;
+    transform: translateY(-50%);
+
+    background: #222;
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 20px;
+    white-space: nowrap;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 999;
+}
+
+.dots button[data-go]:hover span {
+    opacity: 1;
+    visibility: visible;
+}
+
 @keyframes ping {
     0% {
         box-shadow: 0 0 0 0 rgba(255, 138, 42, 0.7);
@@ -182,7 +215,7 @@ body.site {
     color: var(--or);
 }
 .dots .next span::before {
-    content: "Próximo · ";
+    content: "";
     color: var(--mute);
     font-weight: 500;
 }
@@ -645,6 +678,7 @@ body.site {
         0 0 0 2px rgba(18, 18, 20, 0.7),
         0 30px 60px rgba(0, 0, 0, 0.45),
         inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    z-index: 600;
 }
 .ig button {
     color: inherit;
@@ -2308,11 +2342,11 @@ html:not(.fx) .steps-line b {
     left: 18px;
     top: 18px;
     z-index: 7;
-    height: 100%;
-    width: 200px;
+    z-index: 500;
+    width: 100%;
 }
 .amb-chip {
-    width: 200px;
+    width: 260px;
     display: inline-flex;
     position: absolute;
     right: 10;

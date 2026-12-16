@@ -25,12 +25,17 @@
                 
                 <svg class="amb amb-beams" viewBox="0 0 1344 756" aria-hidden="true">
                     <defs>
-                        <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--beam);stop-opacity:.9"/><stop offset="1" style="stop-color:var(--beam);stop-opacity:0"/></linearGradient>
-                        <filter id="beamBlur"><feGaussianBlur stdDeviation="14"/></filter>
+                        <linearGradient id="beamG" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0" style="stop-color:var(--beam);stop-opacity:.9" />
+                            <stop offset="1" style="stop-color:var(--beam);stop-opacity:0" />
+                        </linearGradient>
+                        <filter id="beamBlur">
+                            <feGaussianBlur stdDeviation="14" />
+                        </filter>
                     </defs>
                     <g filter="url(#beamBlur)" fill="url(#beamG)">
-                        <polygon points="0,60 52,70 560,756 250,756"/>
-                        <polygon points="76,90 200,110 980,756 640,756"/>
+                        <polygon points="0,60 52,70 560,756 250,756" />
+                        <polygon points="76,90 200,110 980,756 640,756" />
                     </g>
                 </svg>
 
@@ -45,9 +50,9 @@
                 <canvas id="dust" class="dust"></canvas>
 
                 <svg class="steam" viewBox="0 0 100 90" aria-hidden="true">
-                    <path d="M30 88 q-10 -15 0 -30 q10 -15 0 -30"/>
-                    <path d="M50 86 q-10 -15 0 -30 q10 -15 0 -30"/>
-                    <path d="M70 88 q-10 -15 0 -30 q10 -15 0 -30"/>
+                    <path d="M30 88 q-10 -15 0 -30 q10 -15 0 -30" />
+                    <path d="M50 86 q-10 -15 0 -30 q10 -15 0 -30" />
+                    <path d="M70 88 q-10 -15 0 -30 q10 -15 0 -30" />
                 </svg>
             </div>
 
@@ -65,7 +70,11 @@
             
             <div class="ly ly-ui">
                 <button class="hot" style="left:765px;top:150px;width:235px;height:300px" data-hot="person" aria-label="Falar com o desenvolvedor"></button>
-                <button class="hot" style="left:712px;top:372px;width:175px;height:110px" data-hot="laptop" aria-label="Ver projetos"></button>
+                <button class="hot"
+                    style="left:712px;top:372px;width:175px;height:110px"
+                    onclick="window.location.href='/login'"
+                    aria-label="Login">
+                </button>
                 <button class="hot" style="left:1062px;top:425px;width:140px;height:300px" data-hot="dog" aria-label="Fazer carinho no pug"></button>
                 <button class="hot" style="left:930px;top:15px;width:188px;height:235px" data-hot="neon" aria-label="Ver serviços de desenvolvimento"></button>
                 <button class="hot" style="left:105px;top:605px;width:110px;height:105px" data-hot="mug" aria-label="Café"></button>
@@ -164,5 +173,4 @@
     </div>
     <div id="hint" class="scene-hint"></div>
     <a href="#dev" class="scroll-hint"><i></i>Role para ver os serviços</a>
-</section>
-<?php /**PATH F:\Work\MyProject\main\main\resources\views/site/scene.blade.php ENDPATH**/ ?>
+</section><?php /**PATH F:\Work\MyProject\main\main\resources\views/site/scene.blade.php ENDPATH**/ ?>

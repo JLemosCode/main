@@ -1,11 +1,11 @@
 {{-- ===== Stories ===== --}}
 <div class="ov" x-data x-show="$store.story.h" x-transition.opacity @keydown.escape.window="$store.story.close()"
-     @keydown.arrow-right.window="$store.story.h && $store.story.step(1)" @keydown.arrow-left.window="$store.story.h && $store.story.step(-1)"
-     @click.self="$store.story.close()" x-cloak>
+    @keydown.arrow-right.window="$store.story.h && $store.story.step(1)" @keydown.arrow-left.window="$store.story.h && $store.story.step(-1)"
+    @click.self="$store.story.close()" x-cloak>
     <button class="ov-x" @click="$store.story.close()" aria-label="Fechar"><x-icon name="close" /></button>
     <template x-if="$store.story.h">
         <div class="story" :style="`--c:${$store.story.h.color}`"
-             @pointerdown="$store.story.pause(true)" @pointerup="$store.story.pause(false)" @pointerleave="$store.story.pause(false)">
+            @pointerdown="$store.story.pause(true)" @pointerup="$store.story.pause(false)" @pointerleave="$store.story.pause(false)">
             <div class="story-bars">
                 <template x-for="(s, j) in $store.story.h.slides" :key="j">
                     <i><b :style="`width:${j < $store.story.i ? 100 : j === $store.story.i ? $store.story.p : 0}%`"></b></i>
@@ -34,7 +34,9 @@
             <div class="pm-img" @dblclick="$store.post.doubleLike()">
                 <div class="pm-blur" :style="`background-image:url(${$store.post.item.image})`"></div>
                 <img :src="$store.post.item.image" :alt="$store.post.item.title">
-                <svg class="burst" :class="$store.post.burst && 'go'" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-9.2-9.3C1.8 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.4 3.1 4.4 6.2C19.5 15.4 12 20 12 20z" fill="#fff"/></svg>
+                <svg class="burst" :class="$store.post.burst && 'go'" viewBox="0 0 24 24">
+                    <path d="M12 20s-7.5-4.6-9.2-9.3C1.8 7.6 3.9 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.3 0 5.4 3.1 4.4 6.2C19.5 15.4 12 20 12 20z" fill="#fff" />
+                </svg>
             </div>
             <div class="pm-side">
                 <div class="story-head"><img :src="$store.panel.avatar" alt=""><b x-text="$store.panel.handle"></b></div>
@@ -67,7 +69,9 @@
 <div class="ov" x-data x-show="$store.dm.on" x-transition.opacity @keydown.escape.window="$store.dm.on = false" @click.self="$store.dm.on = false" x-cloak>
     <div class="dm">
         <button class="ov-x" @click="$store.dm.on = false" aria-label="Fechar"><x-icon name="close" /></button>
-        <div class="dm-head"><img :src="$store.panel.avatar" alt=""><div><b x-text="$store.panel.handle"></b><small>online agora</small></div></div>
+        <div class="dm-head"><img :src="$store.panel.avatar" alt="">
+            <div><b x-text="$store.panel.handle"></b><small>online agora</small></div>
+        </div>
         <div class="dm-msgs" x-ref="msgs" x-effect="$store.dm.msgs.length; $nextTick(() => $refs.msgs.scrollTop = 1e6)">
             <template x-for="(m, i) in $store.dm.msgs" :key="i">
                 <div class="dm-m" :class="m.me ? 'me' : 'them'" x-text="m.text"></div>
@@ -105,7 +109,7 @@
         <button class="ov-x" @click="$store.ui.menu = false" aria-label="Fechar"><x-icon name="close" /></button>
         <h3>Navegar</h3>
         @foreach (['inicio' => 'Início', 'dev' => 'Desenvolvimento', 'design' => 'Design', 'processo' => 'Processo', 'projetos' => 'Projetos', 'contato' => 'Contato'] as $id => $label)
-            <a href="#{{ $id }}" @click="$store.ui.menu = false">{{ $label }}</a>
+        <a href="#{{ $id }}" @click="$store.ui.menu = false">{{ $label }}</a>
         @endforeach
     </nav>
 </div>
