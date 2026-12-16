@@ -79,40 +79,43 @@ class PortfolioSeeder extends Seeder
             ['post', 'Das ideias a soluções poderosas', 'Todo projeto começa com uma conversa e termina com um sistema rodando. Do rascunho ao deploy.', 'post-1.jpg', 48],
             ['post', 'Sistemas inteligentes, negócios melhores', 'Painéis que mostram o que importa: vendas, estoque e operação em tempo real.', 'post-2.jpg', 61],
             ['post', 'Automatize. Escale. Tenha sucesso.', 'Tarefas repetitivas viram jobs em fila. Sua equipe foca no que gera resultado.', 'post-3.jpg', 73],
-            ['post', 'Develop. Innovate. Grow.', 'O lema do estúdio, aceso todo dia na parede.', 'post-4.jpg', 39],
+            ['post', 'Develop. Innovate. Grow.', 'O lema do estúdio, em breve esta versão na parede.', 'post-4.jpg', 39],
             ['post', 'Code. Build. Automate. Scale. Succeed.', 'O método que guia cada projeto, do primeiro commit ao resultado.', 'post-5.jpg', 55],
             ['post', 'Conheça o mascote do estúdio', 'Revisor oficial de pull requests. Aprova tudo em troca de petisco.', 'post-6.jpg', 82],
             ['reel', 'Um dia de código', 'Bastidores: café, Laravel e muito deploy.', 'reel-1.jpg', 120],
             ['reel', 'Combustível do dev', 'Nenhuma feature sai sem café.', 'reel-2.jpg', 94],
             ['reel', 'O estúdio à noite', 'Luz baixa, foco alto.', 'reel-3.jpg', 101],
         ];
+
         foreach ($posts as $i => [$type, $title, $caption, $img, $likes]) {
             Post::create(['type' => $type, 'title' => $title, 'caption' => $caption, 'image_path' => "images/seed/{$img}", 'likes' => $likes, 'sort' => $i]);
         }
 
         Service::query()->delete();
         $services = [
-            ['dev', 'code', 'Web Apps em Laravel', 'Sistemas internos, portais e áreas de cliente.', ['Laravel', 'Alpine', 'MySQL']],
+            ['dev', 'code', 'Web Apps', 'Sistemas internos, portais e áreas de cliente.', ['Frontend', 'Backend', 'Database']],
             ['dev', 'api', 'APIs & Integrações', 'ERP, pagamentos, CRM e WhatsApp conectados.', ['REST', 'Webhooks', 'OAuth']],
             ['dev', 'layers', 'SaaS sob medida', 'Multiempresa, planos e cobrança recorrente.', ['Multi-tenant', 'Assinaturas', 'Redis']],
             ['dev', 'gear', 'Automação', 'Filas, rotinas agendadas e relatórios automáticos.', ['Queues', 'Scheduler', 'Docker']],
-            ['design', 'layout', 'UI/UX', 'Fluxos claros, wireframes e protótipos navegáveis.', ['Figma', 'Pesquisa']],
+            ['design', 'layout', 'UI/UX', 'Fluxos claros, wireframes e protótipos navegáveis.', ['Figma', 'Pesquisa', 'Styled Components']],
             ['design', 'rocket', 'Landing pages', 'Páginas rápidas e focadas em conversão.', ['SEO', 'Copy']],
             ['design', 'palette', 'Identidade visual', 'Logo, cores e tipografia que contam sua história.', ['Branding']],
             ['design', 'phone', 'Social media', 'Templates e posts consistentes com a marca.', ['Carrosséis', 'Reels']],
         ];
+
         foreach ($services as $i => [$cat, $icon, $title, $desc, $tags]) {
             Service::create(['category' => $cat, 'icon' => $icon, 'title' => $title, 'description' => $desc, 'tags' => $tags, 'sort' => $i]);
         }
 
         Project::query()->delete();
         $projects = [
-            ['Agenda SaaS', 'Agendamento online multiempresa com cobrança recorrente.', ['Laravel', 'Alpine', 'Assinaturas'], 'post-2.jpg'],
+            ['Agenda SaaS', 'Agendamento online multiempresa com cobrança recorrente.', ['Frontend', 'Backend', 'Database'], 'post-2.jpg'],
             ['Hub de integrações', 'ERP, loja virtual e marketplace sincronizados.', ['API', 'Queues'], 'post-1.jpg'],
             ['Painel de crescimento', 'Indicadores de vendas e operação em tempo real.', ['Dashboards', 'Redis'], 'post-3.jpg'],
             ['Marca do estúdio', 'Identidade visual, sinalização neon e social media.', ['Branding', 'Design'], 'post-4.jpg'],
             ['Método de entrega', 'Processo em cinco etapas com entregas a cada sprint.', ['Processo', 'Gestão'], 'post-5.jpg'],
         ];
+        
         foreach ($projects as $i => [$title, $desc, $tags, $img]) {
             Project::create(['title' => $title, 'description' => $desc, 'tags' => $tags, 'image_path' => "images/seed/{$img}", 'sort' => $i]);
         }

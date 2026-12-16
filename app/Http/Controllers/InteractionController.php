@@ -88,7 +88,7 @@ class InteractionController extends Controller
             'website' => ['prohibited'], // honeypot
         ], [
             'email.required' => 'Informe seu e-mail.',
-            'email.email' => 'Esse e-mail parece incompleto. Pode conferir?',
+            'email.email' => 'Esse e-mail está incompleto. Pode conferir?',
             'website.prohibited' => 'Não foi possível enviar.',
         ]);
 

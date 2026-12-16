@@ -79,7 +79,9 @@
             <div class="pm-side">
                 <div class="story-head"><img :src="$store.panel.avatar" alt=""><b x-text="$store.panel.handle"></b></div>
                 <div class="pm-coms">
-                    <p><b x-text="$store.panel.handle"></b> <strong x-text="$store.post.item.title"></strong><br><span x-text="$store.post.item.caption"></span></p>
+                    <p>
+                        <strong x-text="$store.post.item.title"></strong><br><span x-text="$store.post.item.caption"></span>
+                    </p>
                     <template x-for="c in $store.post.comments" :key="c.id">
                         <p><b x-text="c.author"></b> <span x-text="c.body"></span> <small x-text="c.when"></small></p>
                     </template>
