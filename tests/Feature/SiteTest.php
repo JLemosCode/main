@@ -141,4 +141,81 @@ class SiteTest extends TestCase
         Http::fake(['*' => Http::response('erro', 500)]);
         $this->getJson('/ambiente')->assertOk()->assertJson(['weather' => null]);
     }
+
+    // ---------- agentes de IA ----------
+
+    public function test_home_has_json_ld_and_agent_headers(): void
+    {
+        $res = $this->get('/');
+        $res->assertOk();
+        $res->assertHeader('Content-Signal', config('site.content_signal'));
+        $this->assertStringContainsString('rel="describedby"', $res->headers->get('Link'));
+        $this->assertStringContainsString('rel="mcp-server-card"', $res->headers->get('Link'));
+
+        $html = $res->getContent();
+        $this->assertMatchesRegularExpression('#<script type="application/ld\+json">(.+?)</script>#s', $html);
+        preg_match('#<script type="application/ld\+json">(.+?)</script>#s', $html, $m);
+        $ld = json_decode($m[1], true);
+        $types = collect($ld['@graph'])->pluck('@type')->flatten()->all();
+        $this->assertContains('ProfessionalService', $types);
+        $this->assertContains('WebSite', $types);
+        $this->assertContains('ItemList', $types);
+        $this->assertStringContainsString('/sobre', $html);
+        $this->assertStringContainsString('/termos', $html);
+        $this->assertStringContainsString('/privacidade', $html);
+    }
+
+    public function test_institutional_pages_render(): void
+    {
+        foreach (['/sobre', '/contato', '/termos', '/privacidade'] as $path) {
+            $this->get($path)->assertOk()->assertSee('application/ld+json', false);
+        }
+    }
+
+    public function test_llms_txt_and_markdown(): void
+    {
+        $this->get('/llms.txt')->assertOk()->assertSee('J. Lemos')->assertSee('/mcp');
+        $this->get('/index.md')->assertOk()->assertHeader('Content-Type', 'text/markdown; charset=utf-8')->assertSee('## Contato');
+
+        $res = $this->get('/', ['Accept' => 'text/markdown']);
+        $res->assertOk();
+        $this->assertStringStartsWith('text/markdown', $res->headers->get('Content-Type'));
+        $this->assertStringContainsString('# J. Lemos', $res->getContent());
+
+        // Navegadores continuam recebendo HTML.
+        $this->get('/', ['Accept' => 'text/html,application/xhtml+xml,*/*;q=0.8'])
+            ->assertOk()->assertSee('<!DOCTYPE html>', false);
+    }
+
+    public function test_mcp_server_card_and_tools(): void
+    {
+        $card = $this->getJson('/.well-known/mcp/server-card.json')->assertOk()->json();
+        $this->assertSame(url('/mcp'), $card['transport']['endpoint']);
+        $this->assertArrayHasKey('serverInfo', $card);
+
+        $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize'])
+            ->assertOk()->assertJsonPath('result.serverInfo.name', 'jlemos-portfolio');
+
+        $names = collect($this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/list'])->json('result.tools'))->pluck('name');
+        $this->assertTrue($names->contains('listar_servicos'));
+
+        $res = $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 3, 'method' => 'tools/call',
+            'params' => ['name' => 'listar_servicos', 'arguments' => ['categoria' => 'dev']]])->assertOk();
+        $this->assertStringContainsString('"servicos"', $res->json('result.content.0.text'));
+
+        $this->postJson('/mcp', ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'])->assertStatus(202);
+        $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 4, 'method' => 'nope'])->assertJsonPath('error.code', -32601);
+    }
+
+    public function test_mcp_contact_tool_creates_lead(): void
+    {
+        $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/call',
+            'params' => ['name' => 'enviar_pedido_de_contato', 'arguments' => ['email' => 'agente@example.com', 'mensagem' => 'Preciso de um site']]])
+            ->assertOk()->assertJsonPath('result.isError', false);
+        $this->assertDatabaseHas('leads', ['email' => 'agente@example.com', 'source' => 'agent']);
+
+        $bad = $this->postJson('/mcp', ['jsonrpc' => '2.0', 'id' => 2, 'method' => 'tools/call',
+            'params' => ['name' => 'enviar_pedido_de_contato', 'arguments' => ['email' => 'invalido']]]);
+        $bad->assertJsonPath('result.isError', true);
+    }
 }

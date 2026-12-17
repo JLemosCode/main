@@ -3134,3 +3134,23 @@ html:not(.fx) .steps-line b {
         system-ui,
         sans-serif;
 }
+/* ---------- páginas institucionais + rodapé ---------- */
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.foot-links a { color: var(--mute); text-decoration: none; padding: 6px 0; }
+.foot-links a:hover { color: var(--or); }
+.doc { min-height: 100vh; }
+.doc .wrap { max-width: 760px; margin: 0 auto; padding-left: 22px; padding-right: 22px; }
+.doc-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 20px; padding-top: 22px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+.doc-top a { color: var(--mute); text-decoration: none; font-weight: 600; font-size: 14px; }
+.doc-top a:hover, .doc-back { color: var(--ink) !important; }
+.doc-top nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.doc-body { padding-top: 40px; padding-bottom: 20px; }
+.doc-body h1 { font-size: clamp(32px, 6vw, 48px); line-height: 1.1; font-weight: 800; margin: 0 0 18px; }
+.doc-body h2 { font-size: 20px; margin: 34px 0 10px; }
+.doc-body p, .doc-body li { color: #d8d3cd; }
+.doc-body li { margin: 6px 0; }
+.doc-body a { color: var(--or); }
+.doc-body .lead { font-size: 19px; color: var(--ink); }
+.doc-cta { list-style: none; padding: 0; display: grid; gap: 14px; }
+.doc-cta .btn-or { display: inline-block; text-decoration: none; color: #1a0f05; padding: 14px 22px; border-radius: 999px; font-weight: 700; }
+.doc-body .muted a { color: inherit; }

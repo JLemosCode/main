@@ -9,12 +9,18 @@ use App\Models\ProfileVisit;
 use App\Models\Project;
 use App\Models\Service;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class HomeController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): View|Response
     {
+        // Agentes que pedem "Accept: text/markdown" recebem a versão leve da página.
+        if ($request->prefers(['text/html', 'text/markdown']) === 'text/markdown') {
+            return app(AgentController::class)->markdownResponse();
+        }
+
         if (! $request->session()->has('visited_at')) {
             ProfileVisit::record();
             $request->session()->put('visited_at', now()->toDateTimeString());

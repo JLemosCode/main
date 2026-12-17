@@ -518,3 +518,48 @@ A cena agora tem 4 camadas que avançam em **velocidades diferentes** quando o v
 No celular a janela fica fora do enquadramento. Por isso aparecem a **cor da cena** (dia, tarde ou noite), os **feixes de sol** no chão e o **seletor de clima**, que fica abaixo do seu @.
 
 Uma ideia para depois: "gotas na lente" sobre a cena inteira quando chover.
+
+---
+
+## 10. Leitura por agentes de IA (JSON-LD, llms.txt, Markdown, MCP, WebMCP)
+
+O site foi preparado para que ferramentas como ChatGPT e Claude consigam entender e usar o conteúdo. Tudo sai de uma única classe, `app/Services/SiteContent.php`, que lê perfil, serviços e projetos do banco. **Ao editar o conteúdo no painel admin, todos os itens abaixo se atualizam sozinhos.**
+
+| O quê | Onde | Para que serve |
+|---|---|---|
+| JSON-LD | `<head>` de toda página (`components/site-layout.blade.php`) | Diz ao agente quem você é: `ProfessionalService`, `WebSite`, `WebPage`, catálogo de serviços (`OfferCatalog`) e projetos (`ItemList`). |
+| `sameAs` | `.env` → `SITE_SAME_AS` | Perfis externos (LinkedIn, GitHub, Instagram, Behance), separados por vírgula. O link do perfil (`link_url`) entra automaticamente. |
+| Páginas institucionais | `/sobre`, `/contato`, `/termos`, `/privacidade` (`resources/views/pages/`) | Sobre, contato e legal, linkados no rodapé. **Revise os textos de Termos e Privacidade com seu advogado** antes de publicar. |
+| llms.txt | `/llms.txt` | Resumo do site com links das páginas principais, no formato llmstxt.org. |
+| Markdown | `/index.md`, ou `/` com `Accept: text/markdown` | Versão leve da página inicial. Navegadores continuam recebendo HTML. |
+| Cabeçalho `Link` | Resposta de `/` (middleware `AgentHeaders`) | Aponta llms.txt, Markdown e o MCP Server Card (RFC 8288). |
+| Content Signals | Cabeçalho `Content-Signal` e `public/robots.txt` | Política de uso do conteúdo. Padrão: `search=yes, ai-input=yes, ai-train=no`. Mude em `SITE_CONTENT_SIGNAL` e no `robots.txt`. |
+| MCP Server Card | `/.well-known/mcp/server-card.json` | Descreve o servidor MCP (nome, versão, endpoint, capacidades). |
+| Servidor MCP | `POST /mcp` (`AgentController`) | JSON-RPC: `obter_perfil`, `listar_servicos`, `listar_projetos`, `enviar_pedido_de_contato`. |
+| WebMCP | `resources/js/site/webmcp.js` | Registra as mesmas ferramentas em `navigator.modelContext` para agentes dentro do navegador, mais `ir_para_secao` na home. |
+
+### O que configurar
+
+1. `APP_URL` no `.env` **precisa** ser o endereço público (`https://seudominio.com.br`), porque os links do JSON-LD, do llms.txt e do server card usam esse valor.
+2. `SITE_SAME_AS=https://www.linkedin.com/in/...,https://github.com/...` com seus perfis reais.
+3. `contact_email` no painel (Perfil do site): aparece no JSON-LD e recebe aviso de cada pedido feito por agentes.
+4. Depois de publicar, rode a verificação de agentes de novo.
+
+### Segurança do servidor MCP
+
+- As ferramentas de leitura só expõem o que já é público no site.
+- `enviar_pedido_de_contato` cria um *lead* com origem `agent` (aparece em Admin → Leads), com validação, limite de 60 requisições por minuto no `/mcp` e o mesmo e-mail de aviso do formulário. A descrição da ferramenta orienta o agente a só usá-la quando o usuário pedir.
+- `/mcp` fica fora da proteção CSRF (agentes não têm cookie). Não coloque nessa rota nada que mude dados sensíveis.
+
+### Testar na mão
+
+```
+curl -s https://seudominio.com.br/llms.txt
+curl -s -H "Accept: text/markdown" https://seudominio.com.br/
+curl -sI https://seudominio.com.br/ | grep -i "^link\|content-signal"
+curl -s https://seudominio.com.br/.well-known/mcp/server-card.json
+curl -s -X POST https://seudominio.com.br/mcp -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+O WebMCP só aparece em navegadores que já implementam `navigator.modelContext`; nos demais o código simplesmente não faz nada.

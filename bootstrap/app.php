@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // O servidor MCP é chamado por agentes, sem cookie nem token CSRF.
+        $middleware->validateCsrfTokens(except: ['mcp']);
+        $middleware->web(append: [\App\Http\Middleware\AgentHeaders::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

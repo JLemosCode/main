@@ -1,2 +1,10 @@
 User-agent: *
-Disallow:
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Disallow: /admin
+Disallow: /dashboard
+Allow: /
+
+# Guia para agentes de IA
+# llms.txt:   /llms.txt
+# Markdown:   /index.md
+# MCP:        /.well-known/mcp/server-card.json
