@@ -7,12 +7,12 @@
             <p class="lead rv" style="--d:.16s">Do back-end em Laravel às integrações e automações: código limpo, testado e pronto para crescer junto com a sua empresa.</p>
             <div class="cards" data-fx="fall">
                 @foreach ($devServices as $i => $s)
-                <article class="card">
-                    <x-icon :name="$s->icon" />
-                    <h3>{{ $s->title }}</h3>
-                    <p>{{ $s->description }}</p>
-                    <div class="tags">@foreach ($s->tags ?? [] as $t)<span>{{ $t }}</span>@endforeach</div>
-                </article>
+                    <article class="card">
+                        <x-icon :name="$s->icon" />
+                        <h3>{{ $s->title }}</h3>
+                        <p>{{ $s->description }}</p>
+                        <div class="tags">@foreach ($s->tags ?? [] as $t)<span>{{ $t }}</span>@endforeach</div>
+                    </article>
                 @endforeach
             </div>
         </div>
@@ -29,14 +29,12 @@
         <div class="mock" data-fx="assemble" aria-hidden="true">
             <div class="mock-bar"><i></i><i></i><i></i></div>
             @foreach ([[4,12,92,8,'#1f1d1c',0],[4,24,56,34,'#ff8a2a',.15],[62,24,34,34,'#3d82ff',.3],[4,62,28,18,'#e9e2d6',.45],[36,62,28,18,'#e9e2d6',.55],[68,62,28,18,'#e9e2d6',.65],[8,44,22,6,'#1f1d1c',.8]] as [$x,$y,$w,$h,$c,$d])
-            <i class="blk" style="left:{{ $x }}%;top:{{ $y }}%;width:{{ $w }}%;height:{{ $h }}%;--c:{{ $c }};--d:{{ $d + .3 }}s"></i>
+                <i class="blk" style="left:{{ $x }}%;top:{{ $y }}%;width:{{ $w }}%;height:{{ $h }}%;--c:{{ $c }};--d:{{ $d + .3 }}s"></i>
             @endforeach
             @foreach (['#ff8a2a','#3d82ff','#1f1d1c','#ffcf33'] as $i => $c)
-            <i class="sw" style="right:{{ 4 + $i * 11 }}%;--c:{{ $c }};--d:{{ 1.4 + $i * .12 }}s"></i>
+                <i class="sw" style="right:{{ 4 + $i * 11 }}%;--c:{{ $c }};--d:{{ 1.4 + $i * .12 }}s"></i>
             @endforeach
-            <svg class="cursor" viewBox="0 0 24 24">
-                <path d="M4 3l15 8-7 2-3 7z" fill="#111" stroke="#fff" stroke-width="1.5" />
-            </svg>
+            <svg class="cursor" viewBox="0 0 24 24"><path d="M4 3l15 8-7 2-3 7z" fill="#111" stroke="#fff" stroke-width="1.5"/></svg>
         </div>
         <div>
             <p class="kick rv">Design</p>
@@ -44,12 +42,12 @@
             <p class="lead rv" style="--d:.16s">Pesquisa, wireframe, protótipo e visual final. Cada tela pensada para o usuário entender rápido e agir.</p>
             <div class="cards" data-fx="deal">
                 @foreach ($designServices as $i => $s)
-                <article class="card">
-                    <x-icon :name="$s->icon" />
-                    <h3>{{ $s->title }}</h3>
-                    <p>{{ $s->description }}</p>
-                    <div class="tags">@foreach ($s->tags ?? [] as $t)<span>{{ $t }}</span>@endforeach</div>
-                </article>
+                    <article class="card">
+                        <x-icon :name="$s->icon" />
+                        <h3>{{ $s->title }}</h3>
+                        <p>{{ $s->description }}</p>
+                        <div class="tags">@foreach ($s->tags ?? [] as $t)<span>{{ $t }}</span>@endforeach</div>
+                    </article>
                 @endforeach
             </div>
         </div>
@@ -63,19 +61,16 @@
         <h2 class="rv" style="--d:.08s">Cinco etapas, entregas a cada sprint</h2>
         <div class="proc-words" aria-hidden="true">
             @foreach (['Code.', 'Build.', 'Automate.', 'Scale.', 'Succeed.'] as $w)
-            <span class="proc-word">{{ $w }}</span>
+                <span class="proc-word">{{ $w }}</span>
             @endforeach
         </div>
         <div class="steps">
             <i class="steps-line"><b></b></i>
             @foreach ([['code','Code','Arquitetura limpa e código testável.'],['layers','Build','Do protótipo ao produto em sprints curtos.'],['gear','Automate','Rotinas, integrações e deploy no automático.'],['trend','Scale','Infra e performance prontas para crescer.'],['rocket','Succeed','Métricas claras e evolução contínua.']] as $i => [$ic, $t, $d])
-            <div class="step">
-                <div class="step-n"><x-icon :name="$ic" /></div>
-                <div>
-                    <h3>{{ $t }}</h3>
-                    <p>{{ $d }}</p>
+                <div class="step">
+                    <div class="step-n"><x-icon :name="$ic" /></div>
+                    <div><h3>{{ $t }}</h3><p>{{ $d }}</p></div>
                 </div>
-            </div>
             @endforeach
         </div>
     </div>
@@ -96,15 +91,15 @@
         </div>
         <div class="car" id="car" tabindex="0">
             @foreach ($projects as $i => $p)
-            <article class="pj">
-                <div class="pj-img">@if ($p->image_url)<img src="{{ $p->image_url }}" alt="{{ $p->title }}" loading="lazy">@endif</div>
-                <div class="pj-tx">
-                    <h3>{{ $p->title }}</h3>
-                    <p>{{ $p->description }}</p>
-                    <div class="tags">@foreach ($p->tags ?? [] as $t)<span>{{ $t }}</span>@endforeach</div>
-                    @if ($p->url)<a href="{{ $p->url }}" target="_blank" rel="noopener" class="pj-link">Ver projeto <x-icon name="external" /></a>@endif
-                </div>
-            </article>
+                <article class="pj">
+                    <div class="pj-img">@if ($p->image_url)<img src="{{ $p->image_url }}" alt="{{ $p->title }}" loading="lazy">@endif</div>
+                    <div class="pj-tx">
+                        <h3>{{ $p->title }}</h3>
+                        <p>{{ $p->description }}</p>
+                        <div class="tags">@foreach ($p->tags ?? [] as $t)<span>{{ $t }}</span>@endforeach</div>
+                        @if ($p->url)<a href="{{ $p->url }}" target="_blank" rel="noopener" class="pj-link">Ver projeto <x-icon name="external" /></a>@endif
+                    </div>
+                </article>
             @endforeach
         </div>
     </div>
@@ -148,5 +143,14 @@
             </template>
         </form>
     </div>
-    <footer class="wrap foot">© {{ date('Y') }} {{ $profile->name }} · <a href="{{ route('login') }}">Área do administrador</a></footer>
+    <footer class="wrap foot">© {{ date('Y') }} {{ $profile->name }} · <nav class="foot-links" aria-label="Institucional">
+        <a href="{{ route('pages.about') }}">Sobre</a>
+        <a href="{{ route('pages.contact') }}">Contato</a>
+        <a href="{{ route('pages.terms') }}">Termos</a>
+        <a href="{{ route('pages.privacy') }}">Privacidade</a>
+        @if ($email = app(\App\Services\SiteContent::class)->email())
+            <a href="mailto:{{ $email }}">{{ $email }}</a>
+        @endif
+        <a href="{{ route('login') }}">Admin</a>
+    </nav></footer>
 </section>

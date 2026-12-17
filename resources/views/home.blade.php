@@ -1,4 +1,4 @@
-<x-site-layout :title="$profile->name.' — Desenvolvimento & Design'" :description="'Desenvolvimento de software em Laravel, APIs, SaaS, automação e design de interfaces.'">
+<x-site-layout :title="$profile->name.' — Desenvolvimento & Design'" :description="'Desenvolvimento de software em Laravel, APIs, SaaS, automação e design de interfaces.'" :full="true">
 
     {{-- Barra de progresso, topo e navegação por pontos --}}
     <div id="progress" class="progress"></div>
@@ -9,6 +9,7 @@
     <nav id="dots" class="dots" aria-label="Seções"></nav>
 
     <main x-data>
+        <h1 class="sr-only">{{ $profile->name }} — Desenvolvimento de software e design de interfaces</h1>
         @include('site.mobile-profile')
         @include('site.scene')
         @include('site.sections')
