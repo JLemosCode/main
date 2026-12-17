@@ -21,8 +21,8 @@ class PortfolioSeeder extends Seeder
             'name' => 'Jorge Lemos',
             'category' => 'Estúdio de design & software',
             'bio' => "🚀 Desenvolvedor | Designer \n🧩 Web Apps | APIs | SaaS | Layouts \n📈 Vamos escalar sua demanda com tecnologia\n💬 Mande \"BUILD\" no DM para projetos",
-            'link_label' => 'jlemos.digital',
-            'link_url' => 'https://jlemos.digital',
+            'link_label' => 'linkedin',
+            'link_url' => 'https://www.linkedin.com/in/lemosjorge',
             'followers' => 0,
             'following' => 0,
             'dm_keyword' => 'BUILD',
@@ -96,7 +96,7 @@ class PortfolioSeeder extends Seeder
             ['dev', 'code', 'Web Apps', 'Sistemas internos, portais e áreas de cliente.', ['Frontend', 'Backend', 'Database']],
             ['dev', 'api', 'APIs & Integrações', 'ERP, pagamentos, CRM e WhatsApp conectados.', ['REST', 'Webhooks', 'OAuth']],
             ['dev', 'layers', 'SaaS sob medida', 'Multiempresa, planos e cobrança recorrente.', ['Multi-tenant', 'Assinaturas', 'Redis']],
-            ['dev', 'gear', 'Automação', 'Filas, rotinas agendadas e relatórios automáticos.', ['Queues', 'Scheduler', 'Docker']],
+            ['dev', 'gear', 'Automação', 'Filas, rotinas agendadas e relatórios automáticos.', ['Fila', 'Scheduler', 'CronJobs']],
             ['design', 'layout', 'UI/UX', 'Fluxos claros, wireframes e protótipos navegáveis.', ['Figma', 'Pesquisa', 'Styled Components']],
             ['design', 'rocket', 'Landing pages', 'Páginas rápidas e focadas em conversão.', ['SEO', 'Copy']],
             ['design', 'palette', 'Identidade visual', 'Logo, cores e tipografia que contam sua história.', ['Branding']],
@@ -110,7 +110,7 @@ class PortfolioSeeder extends Seeder
         Project::query()->delete();
         $projects = [
             ['Agenda SaaS', 'Agendamento online multiempresa com cobrança recorrente.', ['Frontend', 'Backend', 'Database'], 'post-2.jpg'],
-            ['Hub de integrações', 'ERP, loja virtual e marketplace sincronizados.', ['API', 'Queues'], 'post-1.jpg'],
+            ['Hub de integrações', 'ERP, loja virtual e marketplace sincronizados.', ['API', 'Fila', 'Webhooks'], 'post-1.jpg'],
             ['Painel de crescimento', 'Indicadores de vendas e operação em tempo real.', ['Dashboards', 'Redis'], 'post-3.jpg'],
             ['Marca do estúdio', 'Identidade visual, sinalização neon e social media.', ['Branding', 'Design'], 'post-4.jpg'],
             ['Método de entrega', 'Processo em cinco etapas com entregas a cada sprint.', ['Processo', 'Gestão'], 'post-5.jpg'],

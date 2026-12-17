@@ -81,8 +81,8 @@
                 <button class="hot" style="left:250px;top:692px;width:200px;height:64px" data-hot="notebook" aria-label="Ver o processo"></button>
                 <button class="hot" style="left:228px;top:634px;width:175px;height:58px" data-hot="plate" aria-label="Sobre mim"></button>
 
-                <div id="bubblePerson" class="bubble" style="left:905px;top:95px"><span></span></div>
-                <div id="bubbleDog" class="bubble" style="left:1150px;top:378px"><span>Au! Au!</span></div>
+                <div id="bubblePerson" class="bubble" style="left:800px;top:95px"><span></span></div>
+                <div id="bubbleDog" class="bubble" style="left:1050px;top:378px"><span>Au! Au!</span></div>
 
                 @include('site.panel')
             </div>
