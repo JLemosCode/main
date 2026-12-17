@@ -236,7 +236,7 @@ export function initScene() {
         clearTimeout(b._t);
         b._t = setTimeout(() => b.classList.remove('on'), ms);
     };
-    const lines = ['Codando seu próximo app…', 'Deploy em 3, 2, 1…', 'Bora de BUILD?', 'Café + Laravel = ❤'];
+    const lines = ['Calma, ja estou criando seu app!', 'Deploy em 3, 2, 1…', 'Bora de BUILD', 'Que tal um cafézinho?'];
     let li = 0;
     const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
     const actions = {

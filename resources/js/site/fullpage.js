@@ -83,26 +83,6 @@ export function initFullpage() {
         },
         { passive: true },
     );
-
-    // carrossel de projetos
-    const car = document.getElementById("car");
-    const move = (d) =>
-        car._go
-            ? car._go(d)
-            : car.scrollBy({
-                  left:
-                      d * ((car.querySelector(".pj")?.offsetWidth ?? 320) + 18),
-                  behavior: "smooth",
-              });
-    document
-        .querySelectorAll("[data-car]")
-        .forEach((b) =>
-            b.addEventListener("click", () => move(+b.dataset.car)),
-        );
-    car.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") move(1);
-        if (e.key === "ArrowLeft") move(-1);
-    });
 }
 
 const TERM = [

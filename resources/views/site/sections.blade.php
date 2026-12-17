@@ -82,29 +82,46 @@
 </section>
 
 {{-- ===== Projetos ===== --}}
-<section id="projetos" class="sec" data-name="Projetos">
+@php
+    $cats = array_values(array_unique(array_filter(array_column($projects, 'category'))));
+@endphp
+<section id="projetos" class="sec" data-name="Projetos" x-data="{ f: 'all' }">
     <div class="wrap">
         <div class="proj-head">
             <div>
                 <p class="kick rv">Projetos</p>
                 <h2 data-fx="flip">Ideias que viraram produto</h2>
-            </div>
-            <div class="car-nav">
-                <button data-car="-1" aria-label="Anterior"><x-icon name="arrow-left" /></button>
-                <button data-car="1" aria-label="Próximo"><x-icon name="arrow-right" /></button>
+                <p class="lead rv" style="--d:.12s">Toque em um projeto para ver a ficha completa.</p>
             </div>
         </div>
-        <div class="car" id="car" tabindex="0">
+
+        @if (count($cats) > 1)
+        <div class="pf" role="tablist" aria-label="Filtrar projetos">
+            <button role="tab" :aria-selected="f === 'all'" :class="f === 'all' && 'on'" @click="f = 'all'">Todos <i>{{ count($projects) }}</i></button>
+            @foreach ($cats as $c)
+            <button role="tab" :aria-selected="f === '{{ addslashes($c) }}'" :class="f === '{{ addslashes($c) }}' && 'on'" @click="f = '{{ addslashes($c) }}'">{{ $c }}</button>
+            @endforeach
+        </div>
+        @endif
+
+        <div class="pg" id="pg">
             @foreach ($projects as $i => $p)
-            <article class="pj">
-                <div class="pj-img">@if ($p->image_url)<img src="{{ $p->image_url }}" alt="{{ $p->title }}" loading="lazy">@endif</div>
-                <div class="pj-tx">
-                    <h3>{{ $p->title }}</h3>
-                    <p>{{ $p->description }}</p>
-                    <div class="tags">@foreach ($p->tags ?? [] as $t)<span>{{ $t }}</span>@endforeach</div>
-                    @if ($p->url)<a href="{{ $p->url }}" target="_blank" rel="noopener" class="pj-link">Ver projeto <x-icon name="external" /></a>@endif
-                </div>
-            </article>
+            <button type="button" class="pc" :class="{ big: f === 'all' && {{ $i }} === 0 }" style="--ac: {{ $p['accent'] }}" x-show="f === 'all' || f === '{{ addslashes($p['category']) }}'" x-transition.opacity.duration.250ms
+                @click="$store.proj.open('{{ $p['slug'] }}', $el)" aria-haspopup="dialog" aria-label="Abrir projeto {{ $p['title'] }}">
+                <span class="pc-cover">
+                    @if ($p['image'])<img src="{{ $p['image'] }}" alt="" loading="lazy">@endif
+                    <em class="pc-cat">{{ $p['category'] }}</em>
+                    <span class="pc-go"><x-icon name="external" /></span>
+                </span>
+                <span class="pc-body">
+                    <span class="pc-ic" aria-hidden="true">{{ mb_strtoupper(mb_substr($p['title'], 0, 1)) }}</span>
+                    <span class="pc-tx">
+                        <strong>{{ $p['title'] }}</strong>
+                        <small>{{ $p['tagline'] }}</small>
+                        <span class="pc-tags">@foreach (array_slice($p['tags'], 0, 3) as $t)<b>{{ $t }}</b>@endforeach</span>
+                    </span>
+                </span>
+            </button>
             @endforeach
         </div>
     </div>

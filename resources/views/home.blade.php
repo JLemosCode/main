@@ -19,6 +19,7 @@
 
     <script>
         window.__PANEL__ = @js($panel);
+        window.__PROJECTS__ = @js($projects);
         window.__ROUTES__ = {
             follow: @js(route('follow')),
             like: @js(url('/posts/__ID__/like')),

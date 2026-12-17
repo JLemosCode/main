@@ -105,6 +105,97 @@
     </div>
 </div>
 
+{{-- ===== Ficha do projeto ===== --}}
+<div class="pv" x-data x-show="$store.proj.cur" x-cloak
+    x-transition:enter="pv-in" x-transition:enter-start="pv-from" x-transition:enter-end="pv-to"
+    x-transition:leave="pv-out" x-transition:leave-start="pv-to" x-transition:leave-end="pv-from"
+    @keydown.escape.window="$store.proj.close()" @keydown.arrow-right.window="$store.proj.cur && $store.proj.step(1)" @keydown.arrow-left.window="$store.proj.cur && $store.proj.step(-1)"
+    @click.self="$store.proj.close()" role="dialog" aria-modal="true" aria-label="Ficha do projeto">
+    <template x-for="p in ($store.proj.cur ? [$store.proj.cur] : [])" :key="p.slug">
+        <article class="pv-sheet" :style="`--ac:${p.accent}`" x-init="$nextTick(() => { $el.scrollTop = 0; $refs.x && $refs.x.focus({ preventScroll: true }) })">
+            <div class="pv-bar">
+                <button class="pv-b" x-ref="x" @click="$store.proj.close()" aria-label="Fechar"><x-icon name="close" /></button>
+                <span class="pv-pos" x-text="($store.proj.idx + 1) + ' / ' + $store.proj.list.length"></span>
+                <span class="pv-nav">
+                    <button class="pv-b" @click="$store.proj.step(-1)" aria-label="Projeto anterior"><x-icon name="arrow-left" /></button>
+                    <button class="pv-b" @click="$store.proj.step(1)" aria-label="Próximo projeto"><x-icon name="arrow-right" /></button>
+                </span>
+            </div>
+
+            <header class="pv-hero">
+                <img x-show="p.image" :src="p.image" alt="">
+                <i class="pv-fade"></i>
+            </header>
+
+            <div class="pv-main">
+                <div class="pv-id">
+                    <span class="pv-ic" x-text="p.title.charAt(0).toUpperCase()" aria-hidden="true"></span>
+                    <div>
+                        <p class="pv-cat" x-text="[p.category, p.year].filter(Boolean).join(' · ')"></p>
+                        <h3 x-text="p.title"></h3>
+                        <p class="pv-tag" x-text="p.tagline"></p>
+                    </div>
+                </div>
+
+                <div class="pv-cta">
+                    <a class="pv-btn pri" x-show="p.url" :href="p.url" target="_blank" rel="noopener">Ver projeto <x-icon name="external" /></a>
+                    <button class="pv-btn" @click="$store.proj.ask(p)">Quero algo parecido</button>
+                    <button class="pv-btn ico" @click="$store.proj.share(p)" aria-label="Compartilhar"><x-icon name="share" /></button>
+                </div>
+
+                <dl class="pv-stats">
+                    <template x-for="s in [['Categoria', p.category], ['Ano', p.year], ['Meu papel', p.role], ['Cliente', p.client], ['Tecnologias', p.stack.length ? p.stack.length + ' no projeto' : '']].filter(r => r[1])" :key="s[0]">
+                        <div><dt x-text="s[0]"></dt><dd x-text="s[1]"></dd></div>
+                    </template>
+                </dl>
+
+                <section class="pv-sec" x-show="p.image || p.gallery.length">
+                    <h4>Telas</h4>
+                    <div class="pv-shots">
+                        <template x-for="(g, i) in (p.gallery.length ? p.gallery : [p.image])" :key="i">
+                            <img :src="g" :alt="p.title + ' — tela ' + (i + 1)" loading="lazy">
+                        </template>
+                    </div>
+                </section>
+
+                <section class="pv-sec">
+                    <h4>Sobre o projeto</h4>
+                    <template x-for="(t, i) in (p.body || p.description).split(/\n\s*\n/)" :key="i"><p class="pv-p" x-text="t"></p></template>
+                </section>
+
+                <section class="pv-sec" x-show="p.features.length">
+                    <h4>Destaques</h4>
+                    <ul class="pv-feat">
+                        <template x-for="f in p.features" :key="f"><li><x-icon name="check" /><span x-text="f"></span></li></template>
+                    </ul>
+                </section>
+
+                <section class="pv-sec" x-show="p.stack.length">
+                    <h4>Tecnologias</h4>
+                    <div class="pv-chips"><template x-for="t in p.stack" :key="t"><span x-text="t"></span></template></div>
+                </section>
+
+                <section class="pv-sec" x-show="$store.proj.others(p).length">
+                    <h4>Veja também</h4>
+                    <div class="pv-rel">
+                        <template x-for="o in $store.proj.others(p)" :key="o.slug">
+                            <button @click="$store.proj.open(o.slug)" :style="`--ac:${o.accent}`">
+                                <img :src="o.image" alt="" loading="lazy">
+                                <span><strong x-text="o.title"></strong><small x-text="o.category"></small></span>
+                            </button>
+                        </template>
+                    </div>
+                </section>
+            </div>
+
+            <footer class="pv-dock">
+                <a class="pv-btn pri" x-show="p.url" :href="p.url" target="_blank" rel="noopener">Ver projeto <x-icon name="external" /></a>
+                <button class="pv-btn" :class="!p.url && 'pri'" @click="$store.proj.ask(p)">Quero algo parecido</button>
+            </footer>
+        </article>
+    </template>
+</div>
+
 {{-- ===== Menu ===== --}}
 <div class="ov" x-data x-show="$store.ui.menu" x-transition.opacity @keydown.escape.window="$store.ui.menu = false" @click.self="$store.ui.menu = false" x-cloak>
     <nav class="box menu">

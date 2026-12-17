@@ -53,7 +53,7 @@ class HomeController extends Controller
             'postCount' => $posts->count(),
             'devServices' => Service::query()->where('category', 'dev')->orderBy('sort')->get(),
             'designServices' => Service::query()->where('category', 'design')->orderBy('sort')->get(),
-            'projects' => Project::query()->orderBy('sort')->get(),
+            'projects' => Project::query()->orderBy('sort')->get()->values()->map(fn (Project $p, int $i) => $p->showcase($i))->all(),
         ]);
     }
 }

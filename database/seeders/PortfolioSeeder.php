@@ -109,15 +109,45 @@ class PortfolioSeeder extends Seeder
 
         Project::query()->delete();
         $projects = [
-            ['Agenda SaaS', 'Agendamento online multiempresa com cobrança recorrente.', ['Frontend', 'Backend', 'Database'], 'post-2.jpg'],
-            ['Hub de integrações', 'ERP, loja virtual e marketplace sincronizados.', ['API', 'Fila', 'Webhooks'], 'post-1.jpg'],
-            ['Painel de crescimento', 'Indicadores de vendas e operação em tempo real.', ['Dashboards', 'Redis'], 'post-3.jpg'],
-            ['Marca do estúdio', 'Identidade visual, sinalização neon e social media.', ['Branding', 'Design'], 'post-4.jpg'],
-            ['Método de entrega', 'Processo em cinco etapas com entregas a cada sprint.', ['Processo', 'Gestão'], 'post-5.jpg'],
+            ['Agenda SaaS', 'Agendamento online multiempresa com cobrança recorrente.', ['Frontend', 'Backend', 'Database'], 'post-2.jpg', [
+                'tagline' => 'Seu cliente marca horário sozinho, você recebe no automático',
+                'category' => 'SaaS', 'year' => '2025', 'role' => 'Design e desenvolvimento',
+                'body' => "Plataforma na nuvem para negócios que vivem de agenda: clínicas, estúdios, escolas e salas.\n\nCada empresa tem o seu espaço, com serviços, profissionais e horários próprios. O cliente final marca, remarca e paga pelo celular, sem ligação e sem planilha.",
+                'features' => ['Multiempresa com domínio próprio', 'Cobrança recorrente e lembretes automáticos', 'App web instalável para o cliente final', 'Painel com agenda, faturamento e faltas'],
+                'stack' => ['Vue', 'MySQL', 'Redis', 'Stripe'],
+            ]],
+            ['Hub de integrações', 'ERP, loja virtual e marketplace sincronizados.', ['API', 'Fila', 'Webhooks'], 'post-1.jpg', [
+                'tagline' => 'Estoque e pedidos sincronizados a cada minuto',
+                'category' => 'Integração', 'year' => '2025', 'role' => 'Arquitetura e desenvolvimento',
+                'body' => "Camada de integração entre o ERP, a loja virtual e os marketplaces.\n\nPedidos, estoque e preços circulam por filas com reprocessamento automático, então uma queda de um sistema não derruba os outros.",
+                'features' => ['Sincronização em minutos, sem planilhas', 'Filas com nova tentativa automática', 'Webhooks com assinatura e histórico', 'Alertas quando algo foge do normal'],
+                'stack' => ['Redis', 'Horizon', 'REST', 'Docker'],
+            ]],
+            ['Painel de crescimento', 'Indicadores de vendas e operação em tempo real.', ['Dashboards', 'Redis'], 'post-3.jpg', [
+                'tagline' => 'Os números do negócio num lugar só, ao vivo',
+                'category' => 'Dashboard', 'year' => '2024', 'role' => 'Design e desenvolvimento',
+                'body' => "Painel que reúne vendas, atendimento e operação em tempo real.\n\nO time enxerga o que importa logo cedo e decide com dado fresco, não com relatório de ontem.",
+                'features' => ['Indicadores atualizados em tempo real', 'Metas por equipe e por período', 'Exportação e envio agendado por e-mail'],
+                'stack' => ['Laravel', 'Redis', 'Chart.js', 'MySQL'],
+            ]],
+            ['Marca do estúdio', 'Identidade visual, sinalização neon e social media.', ['Branding', 'Design'], 'post-4.jpg', [
+                'tagline' => 'Uma marca com cara de tecnologia e calor humano',
+                'category' => 'Branding', 'year' => '2024', 'role' => 'Direção de arte',
+                'body' => "Identidade visual completa: logotipo, paleta, sinalização em neon e peças para redes sociais.\n\nO laranja quente contra o grafite virou a assinatura do estúdio.",
+                'features' => ['Logotipo e manual de uso', 'Sinalização neon', 'Modelos para redes sociais'],
+                'stack' => ['Figma', 'Illustrator'],
+            ]],
+            ['Método de entrega', 'Processo em cinco etapas com entregas a cada sprint.', ['Processo', 'Gestão'], 'post-5.jpg', [
+                'tagline' => 'Do briefing ao lançamento, sem surpresa no caminho',
+                'category' => 'Processo', 'year' => '2025', 'role' => 'Gestão de projeto',
+                'body' => "Método simples em cinco etapas, com entrega e aprovação a cada sprint.\n\nVocê acompanha o andamento de perto e ajusta a rota antes que vire retrabalho.",
+                'features' => ['Escopo, prazo e valor por escrito', 'Entregas e aprovações a cada sprint', 'Suporte depois do lançamento'],
+                'stack' => ['Notion', 'Figma', 'GitHub'],
+            ]],
         ];
-        
-        foreach ($projects as $i => [$title, $desc, $tags, $img]) {
-            Project::create(['title' => $title, 'description' => $desc, 'tags' => $tags, 'image_path' => "images/seed/{$img}", 'sort' => $i]);
+
+        foreach ($projects as $i => [$title, $desc, $tags, $img, $extra]) {
+            Project::create(['title' => $title, 'description' => $desc, 'tags' => $tags, 'image_path' => "images/seed/{$img}", 'sort' => $i] + $extra);
         }
     }
 }

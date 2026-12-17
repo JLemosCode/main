@@ -79,42 +79,6 @@ export function initEffects() {
             tl.to(words[i - 1], { yPercent: -110, rotationX: 80, opacity: 0, duration: 0.5 }, i - 0.25)
               .to(w, { yPercent: 0, rotationX: 0, opacity: 1, duration: 0.5 }, i - 0.25);
         });
-
-        // ---------- anel 3D de projetos ----------
-        const car = $('#car');
-        const cards = $$('.pj', car);
-        if (cards.length > 2) {
-            car.classList.add('ring');
-            const ring = document.createElement('div');
-            ring.className = 'ring-inner';
-            cards.forEach((c) => ring.appendChild(c));
-            car.appendChild(ring);
-            const step = 360 / cards.length;
-            const radius = Math.round(190 / Math.tan(Math.PI / cards.length)) + 40;
-            // rotateY antes de translateZ: cada card vai para sua posição na "roda"
-            cards.forEach((c, i) => Object.assign(c.style, { position: 'absolute', left: '50%', top: '0', transform: `translateX(-50%) rotateY(${i * step}deg) translateZ(${radius}px)` }));
-            gsap.set(ring, { z: -radius });
-            const st = ScrollTrigger.create({
-                trigger: '#projetos', start: 'top top', end: `+=${cards.length * 45}%`, pin: true, scrub: 0.7,
-                animation: gsap.to(ring, { rotationY: -step * (cards.length - 1), ease: 'none' }),
-                onUpdate: (s) => {
-                    const front = Math.round(s.progress * (cards.length - 1));
-                    cards.forEach((c, i) => c.classList.toggle('front', i === front));
-                },
-            });
-            cards[0].classList.add('front');
-            car.dataset.ring = '1';
-            car._go = (d) => {
-                const n = cards.length - 1;
-                const cur = Math.round(st.progress * n);
-                const to = gsap.utils.clamp(0, n, cur + d);
-                scrollTo({ top: st.start + (st.end - st.start) * (to / n), behavior: 'smooth' });
-            };
-            return () => {
-                cards.forEach((c) => { c.removeAttribute('style'); car.appendChild(c); });
-                ring.remove(); car.classList.remove('ring'); delete car.dataset.ring; car._go = null;
-            };
-        }
     });
 
     // ---------- títulos ----------

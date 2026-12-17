@@ -41,6 +41,126 @@ export function registerStores(Alpine, panel, routes) {
         },
     });
 
+    // ---------- projetos (ficha estilo loja de apps) ----------
+    Alpine.store("proj", {
+        list: window.__PROJECTS__ || [],
+        slug: null,
+        _from: null,
+        get cur() {
+            return this.list.find((p) => p.slug === this.slug) || null;
+        },
+        get idx() {
+            return this.list.findIndex((p) => p.slug === this.slug);
+        },
+        others(p) {
+            return this.list.filter((o) => o.slug !== p.slug).slice(0, 3);
+        },
+        _lock(on) {
+            document.documentElement.classList.toggle("pv-lock", on);
+        },
+        open(slug, from) {
+            if (!this.list.some((p) => p.slug === slug)) return;
+            const first = !this.slug;
+            if (from) this._from = from;
+            this.slug = slug;
+            this._lock(true);
+            try {
+                const h = "#projeto-" + slug;
+                if (first) history.pushState({ pv: 1 }, "", h);
+                else history.replaceState({ pv: 1 }, "", h);
+            } catch {}
+        },
+        step(d) {
+            const n = this.list.length;
+            if (!n || !this.slug) return;
+            this.slug = this.list[(this.idx + d + n) % n].slug;
+            try {
+                history.replaceState({ pv: 1 }, "", "#projeto-" + this.slug);
+            } catch {}
+        },
+        close() {
+            if (!this.slug) return;
+            this._hide();
+            try {
+                if (history.state && history.state.pv) history.back();
+                else history.replaceState(null, "", "#projetos");
+            } catch {}
+        },
+        _hide() {
+            this.slug = null;
+            this._lock(false);
+            const f = this._from;
+            this._from = null;
+            f && f.isConnected && f.focus({ preventScroll: true });
+        },
+        ask(p) {
+            this._hide();
+            try {
+                history.replaceState(null, "", "#contato");
+            } catch {}
+            window.dispatchEvent(new CustomEvent("proj-ask", { detail: p }));
+            requestAnimationFrame(() =>
+                document
+                    .getElementById("contato")
+                    ?.scrollIntoView({ behavior: "smooth" }),
+            );
+        },
+        async share(p) {
+            const link = location.origin + location.pathname + "#projeto-" + p.slug;
+            const ui = Alpine.store("ui");
+            try {
+                if (navigator.share)
+                    await navigator.share({ title: p.title, text: p.tagline, url: link });
+                else {
+                    await navigator.clipboard.writeText(link);
+                    ui.toast("Link do projeto copiado");
+                }
+            } catch {
+                ui.toast("Copie o link na barra do navegador");
+            }
+        },
+        init() {
+            // link direto (#projeto-nome) e botão "voltar" do celular
+            const fromHash = () => {
+                const m = location.hash.match(/^#projeto-(.+)$/);
+                if (m && this.list.some((p) => p.slug === m[1])) {
+                    this.slug = m[1];
+                    this._lock(true);
+                } else if (this.slug) this._hide();
+            };
+            window.addEventListener("popstate", fromHash);
+            if (location.hash.startsWith("#projeto-")) {
+                fromHash();
+                try {
+                    history.replaceState({ pv: 1 }, "", location.hash);
+                } catch {}
+            }
+        },
+    });
+
+    // ---------- painel profissional (visualizações) ----------
+    Alpine.store("dash", {
+        on: false,
+        days: [],
+        ready: false,
+        get max() {
+            return Math.max(1, ...this.days.map((d) => d.count));
+        },
+        get total() {
+            return this.days.reduce((n, d) => n + d.count, 0);
+        },
+        async open() {
+            this.on = true;
+            this.ready = false;
+            try {
+                this.days = await api(routes.views);
+            } catch {
+                this.days = [];
+            }
+            requestAnimationFrame(() => (this.ready = true));
+        },
+    });
+
     // ---------- stories ----------
     const DUR = 5000;
     Alpine.store("story", {
@@ -350,6 +470,17 @@ export function registerStores(Alpine, panel, routes) {
             "Orçamento",
             "Outros",
         ],
+        init() {
+            // "Quero algo parecido" na ficha do projeto preenche o começo da mensagem
+            window.addEventListener("proj-ask", (e) => {
+                const t = e.detail?.title;
+                if (!t) return;
+                this.message = `Olá! Vi o projeto "${t}" e quero algo parecido. `;
+                const tp = e.detail.category;
+                if (tp && this.options.includes(tp) && !this.types.includes(tp))
+                    this.types = [...this.types, tp];
+            });
+        },
         toggle(o) {
             this.types = this.types.includes(o)
                 ? this.types.filter((t) => t !== o)

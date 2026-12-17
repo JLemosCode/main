@@ -29,15 +29,19 @@ class SiteContent
             ])->all();
     }
 
-    /** @return list<array{title:string,description:?string,tags:list<string>,url:?string}> */
+    /** @return list<array{title:string,tagline:?string,category:?string,description:?string,tags:list<string>,stack:list<string>,url:?string,page:string}> */
     public function projects(): array
     {
         return Project::query()->orderBy('sort')->get()
-            ->map(fn (Project $p) => [
+            ->map(fn (Project $p, int $i) => [
                 'title' => $p->title,
+                'tagline' => $p->tagline,
+                'category' => $p->category,
                 'description' => $p->description,
                 'tags' => array_values($p->tags ?? []),
+                'stack' => array_values($p->stack ?: ($p->tags ?? [])),
                 'url' => $p->url,
+                'page' => url('/#projeto-'.$p->slug),
             ])->all();
     }
 

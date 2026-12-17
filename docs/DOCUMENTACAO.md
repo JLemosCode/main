@@ -176,7 +176,7 @@ Arquivo: `resources/js/site/effects.js` (GSAP + ScrollTrigger). Cada seção tem
 | Desenvolvimento | Título vira **letra por letra** em 3D. Os cards **caem do topo e quicam**. O terminal **gira em 3D** até ficar de frente e começa a digitar. | ao entrar / acompanha o scroll |
 | Design | As letras do título vêm **espalhadas e giradas** e se juntam. O mockup **se monta** com as peças voando para o lugar. Os cards são **distribuídos como cartas**. | acompanha o scroll / ao entrar |
 | Processo | Seção **fixa**: a palavra gigante troca (Code → Build → Automate → Scale → Succeed) com giro 3D, a linha se preenche e as etapas acendem. A cor de fundo muda a cada etapa. | fixo + acompanha o scroll |
-| Projetos | **Anel 3D** de cards que gira com o scroll. As setas levam ao próximo card. | fixo + acompanha o scroll |
+| Projetos | **Vitrine em grade** com filtros por categoria. Tocar num cartão abre a **ficha do projeto** (tela cheia no celular), com capa, botões, telas, destaques e tecnologias. Link direto: `/#projeto-nome`. | sem fixar a tela |
 | Contato | As letras do título **caem na tela** e quicam. O formulário **abre como a tampa de um notebook**. | ao entrar |
 
 **Glossário:**
@@ -184,7 +184,7 @@ Arquivo: `resources/js/site/effects.js` (GSAP + ScrollTrigger). Cada seção tem
 - **Ao entrar:** a animação toca quando o elemento entra na tela e volta ao sair.
 - **Fixo** (*pin*): a seção fica parada enquanto o scroll avança a animação.
 
-**No celular** (largura < 900 px), as seções não ficam fixas. O anel de projetos vira carrossel com arraste, o processo vira lista vertical, e as letras e os cards continuam animados.
+**No celular** (largura < 900 px), as seções não ficam fixas. Os projetos viram cartões que deslizam de lado, o processo vira lista vertical, e as letras e os cards continuam animados.
 
 ### Como reutilizar um efeito
 
@@ -338,7 +338,7 @@ Entre em `/login` com sua conta. O primeiro cadastro é feito em `/register`, qu
 | Posts e reels (imagem, título, legenda, curtidas iniciais, ordem, rascunho) | **Posts** | Imagem 4:5 de até 4 MB. Comentários podem ser apagados na edição do post. |
 | Destaques (stories) | **Destaques** | Um slide por linha: `Título \| Texto`. O destaque `sobre` abre pelo avatar e o `projetos` pelo notebook da cena. |
 | Cards de Desenvolvimento e Design | **Serviços** | Escolha a seção, o ícone, o título, a descrição e as tags (separadas por vírgula). |
-| Projetos (anel 3D) | **Projetos** | Imagem 16:10, tags e link opcional. Funciona melhor com 4 a 8 projetos. |
+| Projetos | **Projetos** | Título, frase de destaque, categoria, ano, cliente, papel, texto, destaques (um por linha), tecnologias, capturas de tela (várias), cor de destaque, imagem de capa 16:10 e link opcional. Só título e descrição são obrigatórios. |
 | Contatos recebidos | **Contatos** | Os não lidos aparecem em negrito; ao abrir, viram lidos. |
 | Visitas dos últimos 30 dias | **Painel** e o botão "Painel profissional" do site | Contadas uma vez por sessão. |
 
