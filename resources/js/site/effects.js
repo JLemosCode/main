@@ -15,6 +15,8 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
+// a barra de endereço do celular aparece/some ao rolar: não recalcular tudo a cada mudança de altura
+ScrollTrigger.config({ ignoreMobileResize: true });
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -181,11 +183,18 @@ export function initEffects() {
     });
 
     // ---------- formulário abrindo como tampa ----------
+    // Toca uma vez só (sem "reverse"): com scroll rápido ou altura da página mudando, a tampa
+    // ficava parada no meio. No celular não há giro 3D (a perspectiva esticava o formulário).
     $$('[data-fx=lid]').forEach((f) => {
+        const st = { trigger: f, start: 'top 92%', once: true };
+        if (phone) {
+            gsap.from(f, { y: 40, opacity: 0, duration: 0.6, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: st });
+            return;
+        }
         gsap.from(f, {
             rotationX: -85, transformOrigin: '50% 100%', transformPerspective: 1000, y: 60, opacity: 0,
-            duration: 1.2, ease: 'elastic.out(1, .6)',
-            scrollTrigger: { trigger: f, start: 'top 85%', toggleActions: 'play none none reverse' },
+            duration: 1.2, ease: 'elastic.out(1, .6)', clearProps: 'transform,opacity',
+            scrollTrigger: { ...st, start: 'top 85%' },
         });
     });
 

@@ -1,4 +1,4 @@
-<x-site-layout :title="$profile->name.' — Desenvolvimento & Design'" :description="'Desenvolvimento de software em Laravel, APIs, SaaS, automação e design de interfaces.'" :full="true">
+<x-site-layout :title="$profile->name.' — Desenvolvimento & Design'" :description="'Desenvolvimento de software, APIs, SaaS, automação e design de interfaces.'" :full="true">
 
     {{-- Barra de progresso, topo e navegação por pontos --}}
     <div id="progress" class="progress"></div>

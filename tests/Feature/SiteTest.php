@@ -29,7 +29,7 @@ class SiteTest extends TestCase
             ->assertOk()
             ->assertSee('id="stage"', false)
             ->assertSee('J. Lemos')
-            ->assertSee('Web Apps em Laravel')
+            ->assertSee('Web Apps')
             ->assertSee('Ideias que viraram produto');
     }
 

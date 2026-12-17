@@ -2587,9 +2587,7 @@ html:not(.fx) .steps-line b {
         min-height: 0;
     } /* sem tela cheia por seção: a altura segue o conteúdo */
 
-    .stage {
-        transform-origin: 1500px 1500px;
-    }
+
 
     /* ----- perfil ----- */
     html.m-lock {
@@ -3185,4 +3183,20 @@ html:not(.fx) .steps-line b {
 }
 @media (prefers-reduced-motion: reduce) {
     .box.menu, .menu .mn-i, .mn-foot, .menu .mn-cur { animation: none; }
+}
+
+
+/* ---------- celular: header enxuto, balões visíveis, clima dentro da barra ---------- */
+@media (max-width: 767px) {
+    .m-herobar { padding: 2px 2px 8px 14px; padding-top: max(2px, env(safe-area-inset-top)); background: linear-gradient(rgba(10, 9, 8, .6), transparent); }
+    .m-herobar b { font-size: 20px; }
+    .m-herobar .icon { width: 24px; height: 24px; }
+    .bubble span { font-size: 26px; padding: 12px 20px; }
+    .bubble.m { width: max-content; max-width: 320px; }
+    .bubble.m span { white-space: normal; line-height: 1.2; }
+    .bubble.m span::after { display: none; }
+    .amb-ui { left: auto; right: 90px; top: max(4px, env(safe-area-inset-top)); bottom: auto; }
+    .amb-chip { min-height: 40px; padding: 0 10px; gap: 4px; }
+    .amb-chip > .icon { display: none; }
+    .amb-pop { left: auto; right: -80px; top: 46px; bottom: auto; width: min(300px, calc(100vw - 24px)); }
 }

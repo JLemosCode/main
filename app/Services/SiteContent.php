@@ -60,7 +60,7 @@ class SiteContent
 
     public function tagline(): string
     {
-        return 'Desenvolvimento de software (Laravel, APIs, SaaS, automação) e design de interfaces.';
+        return 'Desenvolvimento de software (APIs, SaaS, automação) e design de interfaces.';
     }
 
     /** Descrição do negócio em uma frase, usada em meta, JSON-LD e llms.txt. */

@@ -82,7 +82,7 @@ class PortfolioSeeder extends Seeder
             ['post', 'Develop. Innovate. Grow.', 'O lema do estúdio, em breve esta versão na parede.', 'post-4.jpg', 39],
             ['post', 'Code. Build. Automate. Scale. Succeed.', 'O método que guia cada projeto, do primeiro commit ao resultado.', 'post-5.jpg', 55],
             ['post', 'Conheça o mascote do estúdio', 'Revisor oficial de pull requests. Aprova tudo em troca de petisco.', 'post-6.jpg', 82],
-            ['reel', 'Um dia de código', 'Bastidores: café, Laravel e muito deploy.', 'reel-1.jpg', 120],
+            ['reel', 'Um dia de código', 'Bastidores: café e muito deploy.', 'reel-1.jpg', 120],
             ['reel', 'Combustível do dev', 'Nenhuma feature sai sem café.', 'reel-2.jpg', 94],
             ['reel', 'O estúdio à noite', 'Luz baixa, foco alto.', 'reel-3.jpg', 101],
         ];

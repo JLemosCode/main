@@ -1,4 +1,4 @@
-﻿# Gera o pacote de instalação Hostinger (Laravel): pasta + ZIP
+﻿# Gera o pacote de instalação Hostinger: pasta + ZIP
 # Uso: .\scripts\pack-hostinger.ps1
 $ErrorActionPreference = "Stop"
 
