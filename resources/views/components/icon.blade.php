@@ -24,6 +24,7 @@
         'comment' => '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/>',
         'send' => '<path d="M22 3L11 14M22 3l-7 18-4-7-7-4z"/>',
         'save' => '<path d="M6 3h12v18l-6-4-6 4z"/>',
+        'logout' => '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
         'close' => '<path d="M6 6l12 12M18 6L6 18"/>',
         'arrow-left' => '<path d="M15 6l-6 6 6 6"/>',
         'arrow-right' => '<path d="M9 6l6 6-6 6"/>',

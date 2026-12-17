@@ -232,4 +232,20 @@ class SiteTest extends TestCase
         $this->assertStringContainsString('<meta name="description"', $html);
         $this->assertStringContainsString('rel="canonical"', $html);
     }
+
+    public function test_admin_dashboard_has_themed_shell_and_agent_leads(): void
+    {
+        Lead::capture(['email' => 'agente@example.com', 'message' => 'Quero um site'], 'agent');
+        $user = User::factory()->create(['name' => 'Jonas Lemos']);
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('adm-side', false)
+            ->assertSee('adm-tabs', false)
+            ->assertSee('Agente de IA')
+            ->assertSee('Jonas');
+        $this->actingAs($user)->get('/admin/leads')->assertOk()->assertSee('Agente de IA');
+
+        $this->get('/login')->assertOk()->assertSee('adm-gcard', false);
+    }
 }
